@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — SolidPods</title>
+  <meta name="description" content="Neem contact op met SolidPods via solidpods.eu." />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/favicon.svg" alt="" width="28" height="28" />
+        <span>SolidPods</span>
+      </a>
+      <nav class="site-nav" aria-label="Hoofdmenu">
+        <a href="index.html">Home</a>
+        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
+        <a href="bedrijven.html">Voor bedrijven</a>
+        <a href="personen.html">Voor personen</a>
+        <a href="contact.html" class="active">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section narrow">
+    <h1>Neem contact op</h1>
+    <p class="lead">Vragen over SolidPods, een pod aanvragen of een kennismaking inplannen? Laat hier uw bericht achter.</p>
+
+    <form class="contact-form" action="mailto:info@solidpods.eu" method="post" enctype="text/plain">
+      <label>
+        Naam
+        <input type="text" name="naam" required />
+      </label>
+      <label>
+        E-mailadres
+        <input type="email" name="email" required />
+      </label>
+      <label>
+        Onderwerp
+        <select name="onderwerp">
+          <option>Algemene vraag</option>
+          <option>Een pod aanvragen (persoonlijk)</option>
+          <option>Samenwerking voor bedrijven</option>
+        </select>
+      </label>
+      <label>
+        Bericht
+        <textarea name="bericht" rows="6" required></textarea>
+      </label>
+      <button class="button primary" type="submit">Versturen</button>
+    </form>
+
+    <p class="muted">Of mail direct naar <a href="mailto:info@solidpods.eu">info@solidpods.eu</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> SolidPods · solidpods.eu</span>
+      <nav aria-label="Footer">
+        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
+        <a href="bedrijven.html">Voor bedrijven</a>
+        <a href="personen.html">Voor personen</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+    <script>document.getElementById('year').textContent = new Date().getFullYear()</script>
+  </footer>
+</body>
+</html>

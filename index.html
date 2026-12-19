@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolidPods — Uw data, in uw eigen pod</title>
+  <meta name="description" content="SolidPods: persoonlijke pods om data veilig op te slaan en zelf te beheren wie wat mag zien. Voor personen én bedrijven." />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/favicon.svg" alt="" width="28" height="28" />
+        <span>SolidPods</span>
+      </a>
+      <nav class="site-nav" aria-label="Hoofdmenu">
+        <a href="index.html" class="active">Home</a>
+        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
+        <a href="bedrijven.html">Voor bedrijven</a>
+        <a href="personen.html">Voor personen</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Uw data. Uw pod. Uw regels.</h1>
+        <p class="lead">
+          SolidPods geeftiedereen een eigen, veilige online plek voor persoonlijke data — een <em>pod</em>.
+          Jij bepaalt wie wat mag zien. Bedrijven hoeven daardoor minder klantgegevens zelf te bewaren.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="wat-zijn-solidpods.html">Wat zijn SolidPods?</a>
+          <a class="button secondary" href="contact.html">Neem contact op</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="container cards">
+      <a class="card" href="bedrijven.html">
+        <h2>Voor bedrijven</h2>
+        <p>
+          Bewaar minder persoonsdata in uw eigen applicaties. Door data te offloaden naar de pod van de
+          klant wordt uw organisatie een minder interessant doelwit voor hackers.
+        </p>
+        <span class="card-link">Lees meer →</span>
+      </a>
+      <a class="card" href="personen.html">
+        <h2>Voor personen</h2>
+        <p>
+          Eén veilige plek voor al uw informatie, zelf beheer over wie uw data kan inzien, berichten
+          ontvangen van iedereen, en 1-op-1 contact met anderen.
+        </p>
+        <span class="card-link">Lees meer →</span>
+      </a>
+    </section>
+
+    <section class="container section">
+      <h2>Waarom een eigen pod?</h2>
+      <div class="grid-3">
+        <div class="feature">
+          <h3>🔒 Veilig opgeslagen</h3>
+          <p>Al uw data staat op één centrale, goed beveiligde plek in plaats van verspreid over tientallen apps.</p>
+        </div>
+        <div class="feature">
+          <h3>🗝️ Zelf de regie</h3>
+          <p>U bepaalt per bestand, map of applicatie wie toegang heeft — en kunt die rechten altijd weer intrekken.</p>
+        </div>
+        <div class="feature">
+          <h3>🛡️ Minder risico voor bedrijven</h3>
+          <p>Hoe minder persoonsdata een bedrijf bewaart, hoe kleiner het doelwit bij een datalek.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> SolidPods · solidpods.eu</span>
+      <nav aria-label="Footer">
+        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
+        <a href="bedrijven.html">Voor bedrijven</a>
+        <a href="personen.html">Voor personen</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+    <script>document.getElementById('year').textContent = new Date().getFullYear()</script>
+  </footer>
+</body>
+</html>

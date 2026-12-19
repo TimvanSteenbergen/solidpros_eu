@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voor bedrijven — SolidPods</title>
+  <meta name="description" content="SolidPods voor bedrijven: offload persoonsdata naar persoonlijke pods en word een minder interessant doelwit voor hackers." />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/favicon.svg" alt="" width="28" height="28" />
+        <span>SolidPods</span>
+      </a>
+      <nav class="site-nav" aria-label="Hoofdmenu">
+        <a href="index.html">Home</a>
+        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
+        <a href="bedrijven.html" class="active">Voor bedrijven</a>
+        <a href="personen.html">Voor personen</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section narrow">
+    <h1>Wat wij voor bedrijven betekenen</h1>
+    <p class="lead">
+      Minder persoonsdata in uw eigen systemen betekent minder risico, minder compliance-druk en een
+      kleiner doelwit voor cybercriminelen. SolidPods realiseert dat door data te offloaden naar de
+      persoonlijke pod van uw klant.
+    </p>
+
+    <h2>Persoonsdata offloaden naar persoonlijke pods</h2>
+    <p>
+      In plaats van klantgegevens (naam, adres, voorkeuren, bestelgeschiedenis) in uw eigen database te bewaren,
+      staan ze in de pod van de klant zelf. Uw applicatie vraagt via de pod alleen de gegevens op die op dat
+      moment nodig zijn — met expliciete toestemming van de klant. U bewaart dus geen kopieën meer van data
+      die u niet strikt nodig heeft.
+    </p>
+
+    <h2>Minder interessant doelwit voor hackers</h2>
+    <p>
+      Datalekken bij bedrijven ontstaan doordat ze enorme hoeveelheden persoonsgegevens bewaren. Als die data
+      niet in uw systemen staat, is er ook niets te stelen. Een hacker die uw applicatie kraakt, vindt dan
+      pointers naar pods in plaats van een goudmijn aan klantgegevens. Uw blast radius — en daarmee uw
+      liability onder de AVG — wordt aanmerkelijk kleiner.
+    </p>
+
+    <h2>Wat levert dat concreet op?</h2>
+    <ul class="checklist">
+      <li><strong>Minder opslag van persoonsgegevens</strong> in eigen applicaties en databases.</li>
+      <li><strong>Kleinere kans op een schadelijk datalek</strong> — en dus minder meldplicht, boetes en reputatieschade.</li>
+      <li><strong>Eenvoudiger AVG-compliance:</strong> rechten van klanten (inzage, correctie, verwijdering) gaan via één centrale pod in plaats van via al uw systemen.</li>
+      <li><strong>Klantvertrouwen:</strong> klanten zien dat u hun data serieus neemt.</li>
+    </ul>
+
+    <p><a class="button primary" href="contact.html">Plan een kennismaking</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> SolidPods · solidpods.eu</span>
+      <nav aria-label="Footer">
+        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
+        <a href="bedrijven.html">Voor bedrijven</a>
+        <a href="personen.html">Voor personen</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+    <script>document.getElementById('year').textContent = new Date().getFullYear()</script>
+  </footer>
+</body>
+</html>
