@@ -232,11 +232,20 @@ async function main() {
     `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}${videoFile ? `\n- Demo-video: \`${videoFile}\`` : ''}\n\n## Eisen uit het issue\n${REQUIREMENTS.map((r, i) => `${i + 1}. ${r.split('\n')[0]}`).join('\n') || '(geen genummerde eisen)'}\n\nCloses #${ISSUE_NUMBER}\n`,
   )
   writeFileSync('/tmp/pr-title.txt', `Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)`)
-  const pr = gh(
-    `pr create --repo ${REPO} --draft --head ${branch} --base main ` +
-      `--title "$(cat /tmp/pr-title.txt)" --body-file /tmp/pr-body.md`,
-  )
-  log('PR aangemaakt:', pr)
+  // Idempotent: als er al een PR voor deze branch is, hergebruik/update die
+  let pr
+  const existing = gh(`pr list --repo ${REPO} --head ${branch} --json url --jq '.[0].url // empty'`).trim()
+  if (existing) {
+    gh(`pr edit ${existing} --repo ${REPO} --title "$(cat /tmp/pr-title.txt)" --body-file /tmp/pr-body.md`)
+    pr = existing
+    log('bestaande PR geüpdatet:', pr)
+  } else {
+    pr = gh(
+      `pr create --repo ${REPO} --draft --head ${branch} --base main ` +
+        `--title "$(cat /tmp/pr-title.txt)" --body-file /tmp/pr-body.md`,
+    )
+    log('PR aangemaakt:', pr)
+  }
   setStatus('In review')
   comment(`🤖 Issue-agent: fix voor #${ISSUE_NUMBER} (regel \`${applied.rule}\`) staat in ${branch} — PR: ${pr}${videoFile ? `\nDemo-video: \`${videoFile}\` in de branch` : ''}`)
 }
