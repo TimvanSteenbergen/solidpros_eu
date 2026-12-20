@@ -140,13 +140,25 @@ async function main() {
     return
   }
 
-  execSync(`git add ${applied.files.join(' ')}`)
-  execSync(`git commit -m "Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)"`)
+  // Demo-video opnemen van de site mét de fix (werkt via file:// op de werkende tree)
+  let videoFile = null
+  try {
+    execSync('node scripts/demo-video.mjs', {
+      env: { ...process.env, VIDEO_OUT: `demo-issue-${ISSUE_NUMBER}.webm`, PR_NUMBER: ISSUE_NUMBER },
+    })
+    videoFile = `demo-issue-${ISSUE_NUMBER}.webm`
+    log('demo-video opgenomen:', videoFile)
+  } catch (e) {
+    log(`demo-video mislukt (gaat verder zonder): ${e.message}`)
+  }
+
+  execSync(`git add ${applied.files.join(' ')}${videoFile ? ' ' + videoFile : ''}`)
+  execSync(`git commit -m "Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)${videoFile ? ' + demo-video' : ''}"`)
   execSync(`git push --force-with-lease -u origin ${branch}`)
 
   writeFileSync(
     '/tmp/pr-body.md',
-    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}\n\nCloses #${ISSUE_NUMBER}\n`,
+    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}${videoFile ? `\n- Demo-video van de oplossing: \`${videoFile}\`` : ''}\n\nCloses #${ISSUE_NUMBER}\n`,
   )
   writeFileSync('/tmp/pr-title.txt', `Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)`)
   const pr = gh(

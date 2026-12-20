@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 
 const PR = process.env.PR_NUMBER || 'x'
-const OUT = `demo-pr-${PR}.webm`
+const OUT = process.env.VIDEO_OUT || `demo-pr-${PR}.webm`
 const BASE = `file://${process.cwd()}/`
 
 const browser = await chromium.launch()
