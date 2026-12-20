@@ -49,6 +49,25 @@
     </div>
   </main>
 
+  <!-- Feedback-widget (issue #4) -->
+  <button id="feedback-tab" type="button" data-i18n="fb_tab"></button>
+  <aside id="feedback-sidebar" class="feedback-sidebar" hidden aria-label="feedback">
+    <div class="feedback-header">
+      <h2 data-i18n="fb_title"></h2>
+      <button id="feedback-close" type="button" data-i18n="fb_close"></button>
+    </div>
+    <form id="feedback-form">
+      <label><span data-i18n="fb_name"></span><input id="fb-name" required /></label>
+      <label><span data-i18n="fb_desc"></span><textarea id="fb-desc" rows="4" required></textarea></label>
+      <label><span data-i18n="fb_shot"></span><input id="fb-shot" type="file" accept="image/*" /></label>
+      <label><span data-i18n="fb_file"></span><input id="fb-file" type="file" accept=".odt,.ods,.odp,.odg,.odf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" /></label>
+      <p id="fb-error" class="error" hidden></p>
+      <button class="button primary" type="submit" data-i18n="fb_submit"></button>
+      <p class="muted" data-i18n="fb_note"></p>
+    </form>
+  </aside>
+
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>© <span id="year"></span> <span data-i18n="foot_copy"></span></span>

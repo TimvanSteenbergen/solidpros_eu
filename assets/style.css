@@ -198,3 +198,41 @@ h2 { color: var(--navy); }
   .header-inner { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
   .header-right { flex-wrap: wrap; }
 }
+
+/* Feedback-widget (issue #4) */
+#feedback-tab {
+  position: fixed;
+  right: 0;
+  top: 40%;
+  transform: rotate(-90deg) translateX(50%);
+  transform-origin: right bottom;
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  border-radius: 8px 8px 0 0;
+  padding: 0.55rem 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 30;
+}
+#feedback-tab:hover { background: var(--teal-dark); }
+.feedback-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(380px, 92vw);
+  height: 100vh;
+  background: #fff;
+  box-shadow: -12px 0 32px rgba(15, 42, 67, 0.25);
+  z-index: 40;
+  padding: 1.4rem;
+  overflow-y: auto;
+}
+.feedback-header { display: flex; justify-content: space-between; align-items: center; }
+.feedback-header h2 { margin: 0; color: var(--navy); font-size: 1.2rem; }
+#feedback-close { border: none; background: none; font-size: 1.1rem; cursor: pointer; color: var(--muted); }
+#feedback-form { display: grid; gap: 0.9rem; margin-top: 1rem; }
+#feedback-form label { display: grid; gap: 0.3rem; font-weight: 600; color: var(--navy); }
+#feedback-form input, #feedback-form textarea {
+  font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 8px;
+}
