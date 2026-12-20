@@ -21,7 +21,7 @@ const log = (...a) => console.log('[issue-agent]', ...a)
 
 function comment(body) {
   writeFileSync('/tmp/comment.md', body)
-  gh(`api repos/${REPO}/issues/${ISSUE_NUMBER}/comments --raw-field body=@/tmp/comment.md`)
+  gh(`api repos/${REPO}/issues/${ISSUE_NUMBER}/comments -F body=@/tmp/comment.md`)
 }
 
 // Status zetten: probeer native issue-status, val terug op label.
@@ -58,6 +58,18 @@ const RULES = [
       search: '.hero h1 { font-size:',
       replace: '.hero h1 { color: #fff; font-size:',
       guard: (c) => c.includes('.hero h1 {') && !c.includes('.hero h1 { color: #fff;'),
+    },
+  },
+  {
+    id: 'remove-home-nav',
+    matches: (t) => /remove|verwijder|weg|delete/.test(t) && /home|start/.test(t) && /topbar|navigatie|menu|header/i.test(t + ' ' + BODY),
+    fixFiles: ['index.html', 'wat-zijn-solidpods.html', 'bedrijven.html', 'personen.html', 'contact.html'],
+    apply: (file) => {
+      const c = readFileSync(file, 'utf8')
+      const re = /[ \t]*<a href="index\.html" data-i18n="nav_home"[^>]*><\/a>\n?/
+      if (!re.test(c)) return false
+      writeFileSync(file, c.replace(re, ''))
+      return true
     },
   },
   {
