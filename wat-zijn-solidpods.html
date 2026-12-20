@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wat zijn SolidPods? — SolidPods</title>
-  <meta name="description" content="Wat is een SolidPod? Een eenvoudige uitleg voor mensen en bedrijven die er nog nooit van hebben gehoord." />
+  <title data-i18n="what_title"></title>
+  <meta name="description" content="Wat is een SolidPod? Eenvoudige uitleg voor mensen en bedrijven." />
   <link rel="stylesheet" href="assets/style.css" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 </head>
@@ -15,67 +15,54 @@
         <img src="assets/favicon.svg" alt="" width="28" height="28" />
         <span>SolidPods</span>
       </a>
-      <nav class="site-nav" aria-label="Hoofdmenu">
-        <a href="index.html">Home</a>
-        <a href="wat-zijn-solidpods.html" class="active">Wat zijn SolidPods</a>
-        <a href="bedrijven.html">Voor bedrijven</a>
-        <a href="personen.html">Voor personen</a>
-        <a href="contact.html">Contact</a>
-      </nav>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="Hoofdmenu">
+        <a href="index.html" data-i18n="nav_home"></a>
+        <a href="wat-zijn-solidpods.html" data-i18n="nav_what" class="active"></a>
+        <a href="bedrijven.html" data-i18n="nav_business"></a>
+        <a href="personen.html" data-i18n="nav_personal"></a>
+        <a href="contact.html" data-i18n="nav_contact"></a>
+        </nav>
+        <label class="lang-picker" title="Taal / Language">
+          <span aria-hidden="true">🌐</span>
+          <select id="lang-select" aria-label="Taal selecteren"></select>
+        </label>
+      </div>
     </div>
   </header>
 
-  <main class="container section narrow">
-    <h1>Wat zijn SolidPods?</h1>
-    <p class="lead">
-      Een <strong>SolidPod</strong> is een persoonlijke online kluis voor al uw data, gebouwd op
-      <em>Solid</em> — de open standaard van het World Wide Web Consortium (W3C). In plaats van uw
-      gegevens te verspreiden over tientallen apps en accounts, staan ze op één plek: in úw pod.
-    </p>
-
-    <h2>Hoe werkt het?</h2>
-    <p>
-      Elke pod is van één persoon (of één organisatie). In de pod bewaart u documenten, foto's,
-      contacten, berichten en alles wat u wilt. U bepaalt zelf wie toegang krijgt — per bestand, per map
-      of per applicatie. Geeft u iemand toegang, dan kan diegene alleen datgene zien waarvoor u rechten gaf.
-      Nimmt u de rechten weer in, dan is de toegang direct dicht.
-    </p>
-
-    <h2>Een simpel voorbeeld</h2>
-    <p>
-      Stel: u doet een bestelling bij een webshop. Nu moet u daar een account aanmaken met naam, adres en
-      e-mailadres. Met een SolidPod staan die gegevens veilig in úw pod. De webshop leest wat nodig is voor
-      de levering — via úw pod, met úw toestemming — in plaats van een kopie te bewaren in zijn eigen database.
-      Gaat er bij de webshop iets mis, dan is úw data niet affected; en de webshop heeft überhaupt minder data
-      om te lekken.
-    </p>
-
-    <h2>Waarom is dat beter?</h2>
-    <ul class="checklist">
-      <li><strong>U bent de baas over uw data.</strong> Niet het platform, maar u bepaalt wie meekijkt.</li>
-      <li><strong>Minder datalekken.</strong> Bedrijven bewaren minder persoonsgegevens, dus er valt minder te stelen.</li>
-      <li><strong>Eén plek voor alles.</strong> Documenten, berichten, bestellingen en socialmedia op één adres.</li>
-      <li><strong>Open standaard.</strong> Solid is een W3C-standaard; uw data zit niet vast in één systeem.</li>
-    </ul>
-
-    <p>
-      SolidPods helpt personen en bedrijven om die pods in de praktijk te gebruiken: veilig opslaan,
-      rechten beheren en data delen waar het mag — en alleen daar.
-    </p>
-    <p><a class="button primary" href="contact.html">Ook een pod? Neem contact op</a></p>
+  <main>
+    <div class="container section narrow">
+      <h1 data-i18n="what_title"></h1>
+      <p class="lead" data-i18n="what_lead"></p>
+      <h2 data-i18n="what_hHow"></h2>
+      <p data-i18n="what_pHow"></p>
+      <h2 data-i18n="what_hExample"></h2>
+      <p data-i18n="what_pExample"></p>
+      <h2 data-i18n="what_hWhy"></h2>
+      <ul class="checklist">
+        <li data-i18n="what_li1"></li>
+        <li data-i18n="what_li2"></li>
+        <li data-i18n="what_li3"></li>
+        <li data-i18n="what_li4"></li>
+      </ul>
+      <p data-i18n="what_pEnd"></p>
+      <p><a class="button primary" href="contact.html" data-i18n="what_cta"></a></p>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© <span id="year"></span> SolidPods · solidpods.eu</span>
+      <span>© <span id="year"></span> <span data-i18n="foot_copy"></span></span>
       <nav aria-label="Footer">
-        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
-        <a href="bedrijven.html">Voor bedrijven</a>
-        <a href="personen.html">Voor personen</a>
-        <a href="contact.html">Contact</a>
+        <a href="wat-zijn-solidpods.html" data-i18n="nav_what"></a>
+        <a href="bedrijven.html" data-i18n="nav_business"></a>
+        <a href="personen.html" data-i18n="nav_personal"></a>
+        <a href="contact.html" data-i18n="nav_contact"></a>
       </nav>
     </div>
     <script>document.getElementById('year').textContent = new Date().getFullYear()</script>
+    <script type="module" src="assets/app.js"></script>
   </footer>
 </body>
 </html>

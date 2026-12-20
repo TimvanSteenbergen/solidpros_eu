@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voor personen — SolidPods</title>
-  <meta name="description" content="SolidPods voor personen: een veilige plek voor uw informatie, zelf beheer over toegang, berichten ontvangen, 1-op-1 chatten en eigen socialmedia-berichten plaatsen." />
+  <title data-i18n="per_title"></title>
+  <meta name="description" content="SolidPods voor personen: eigen pod met opslag, toegangsbeheer, berichten, bestellingen, 1-op-1 en socialmedia." />
   <link rel="stylesheet" href="assets/style.css" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 </head>
@@ -15,64 +15,68 @@
         <img src="assets/favicon.svg" alt="" width="28" height="28" />
         <span>SolidPods</span>
       </a>
-      <nav class="site-nav" aria-label="Hoofdmenu">
-        <a href="index.html">Home</a>
-        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
-        <a href="bedrijven.html">Voor bedrijven</a>
-        <a href="personen.html" class="active">Voor personen</a>
-        <a href="contact.html">Contact</a>
-      </nav>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="Hoofdmenu">
+        <a href="index.html" data-i18n="nav_home"></a>
+        <a href="wat-zijn-solidpods.html" data-i18n="nav_what"></a>
+        <a href="bedrijven.html" data-i18n="nav_business"></a>
+        <a href="personen.html" data-i18n="nav_personal" class="active"></a>
+        <a href="contact.html" data-i18n="nav_contact"></a>
+        </nav>
+        <label class="lang-picker" title="Taal / Language">
+          <span aria-hidden="true">🌐</span>
+          <select id="lang-select" aria-label="Taal selecteren"></select>
+        </label>
+      </div>
     </div>
   </header>
 
-  <main class="container section narrow">
-    <h1>Wat wij voor personen betekenen</h1>
-    <p class="lead">
-      Uw pod is van u — en alleen van u. U decides wie uw data mag zien, wie u berichten mag sturen
-      en met wie u praat.
-    </p>
-
-    <div class="grid-2">
-      <div class="feature">
-        <h3>🔒 Een veilige plek voor uw eigen informatie</h3>
-        <p>Documenten, foto's, notities en bestanden staan op één centrale plek, beveiligd en alleen toegankelijk voor wie u toelaat.</p>
+  <main>
+    <div class="container section narrow">
+      <h1 data-i18n="per_title"></h1>
+      <p class="lead" data-i18n="per_lead"></p>
+      <div class="grid-2">
+        <div class="feature">
+          <h3 data-i18n="per_f1t"></h3>
+          <p data-i18n="per_f1x"></p>
+        </div>
+        <div class="feature">
+          <h3 data-i18n="per_f2t"></h3>
+          <p data-i18n="per_f2x"></p>
+        </div>
+        <div class="feature">
+          <h3 data-i18n="per_f3t"></h3>
+          <p data-i18n="per_f3x"></p>
+        </div>
+        <div class="feature">
+          <h3 data-i18n="per_f4t"></h3>
+          <p data-i18n="per_f4x"></p>
+        </div>
+        <div class="feature">
+          <h3 data-i18n="per_f5t"></h3>
+          <p data-i18n="per_f5x"></p>
+        </div>
+        <div class="feature">
+          <h3 data-i18n="per_f6t"></h3>
+          <p data-i18n="per_f6x"></p>
+        </div>
       </div>
-      <div class="feature">
-        <h3>🗝️ Zelf beheer over wie meekijkt</h3>
-        <p>U geeft per bestand of map rechten af en kunt ze op elk moment weer intrekken. Geen verrassingen achteraf.</p>
-      </div>
-      <div class="feature">
-        <h3>📬 Iedereen kan u berichten sturen</h3>
-        <p>Uw pod heeft een eigen postvak. Iedereen met een pod — of via een bedrijf — kan u een bericht sturen, zonder dat uw e-mailadres overal rondslingert.</p>
-      </div>
-      <div class="feature">
-        <h3>📦 Bedrijven plaatsen er informatie over uw bestellingen</h3>
-        <p>Bijvoorbeeld de status van een lopende bestelling. Die informatie staat in úw pod, niet in een los account bij het bedrijf.</p>
-      </div>
-      <div class="feature">
-        <h3>💬 1-op-1 communiceren met anderen</h3>
-        <p>Chat direct en privé met vrienden, familie of relaties — via pods, zonder tussenkomst van een social platform.</p>
-      </div>
-      <div class="feature">
-        <h3>📣 Uw eigen socialmedia-berichten plaatsen</h3>
-        <p>Deel berichten op uw eigen plek, met úw regels: u kiest wie ze mogen zien.</p>
-      </div>
+      <p><a class="button primary" href="contact.html" data-i18n="per_cta"></a></p>
     </div>
-
-    <p><a class="button primary" href="contact.html">Vraag uw pod aan</a></p>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© <span id="year"></span> SolidPods · solidpods.eu</span>
+      <span>© <span id="year"></span> <span data-i18n="foot_copy"></span></span>
       <nav aria-label="Footer">
-        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
-        <a href="bedrijven.html">Voor bedrijven</a>
-        <a href="personen.html">Voor personen</a>
-        <a href="contact.html">Contact</a>
+        <a href="wat-zijn-solidpods.html" data-i18n="nav_what"></a>
+        <a href="bedrijven.html" data-i18n="nav_business"></a>
+        <a href="personen.html" data-i18n="nav_personal"></a>
+        <a href="contact.html" data-i18n="nav_contact"></a>
       </nav>
     </div>
     <script>document.getElementById('year').textContent = new Date().getFullYear()</script>
+    <script type="module" src="assets/app.js"></script>
   </footer>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact — SolidPods</title>
+  <title data-i18n="con_title"></title>
   <meta name="description" content="Neem contact op met SolidPods via solidpods.eu." />
   <link rel="stylesheet" href="assets/style.css" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -15,58 +15,65 @@
         <img src="assets/favicon.svg" alt="" width="28" height="28" />
         <span>SolidPods</span>
       </a>
-      <nav class="site-nav" aria-label="Hoofdmenu">
-        <a href="index.html">Home</a>
-        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
-        <a href="bedrijven.html">Voor bedrijven</a>
-        <a href="personen.html">Voor personen</a>
-        <a href="contact.html" class="active">Contact</a>
-      </nav>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="Hoofdmenu">
+        <a href="index.html" data-i18n="nav_home"></a>
+        <a href="wat-zijn-solidpods.html" data-i18n="nav_what"></a>
+        <a href="bedrijven.html" data-i18n="nav_business"></a>
+        <a href="personen.html" data-i18n="nav_personal"></a>
+        <a href="contact.html" data-i18n="nav_contact" class="active"></a>
+        </nav>
+        <label class="lang-picker" title="Taal / Language">
+          <span aria-hidden="true">🌐</span>
+          <select id="lang-select" aria-label="Taal selecteren"></select>
+        </label>
+      </div>
     </div>
   </header>
 
-  <main class="container section narrow">
-    <h1>Neem contact op</h1>
-    <p class="lead">Vragen over SolidPods, een pod aanvragen of een kennismaking inplannen? Laat hier uw bericht achter.</p>
-
-    <form class="contact-form" action="mailto:info@solidpods.eu" method="post" enctype="text/plain">
-      <label>
-        Naam
-        <input type="text" name="naam" required />
-      </label>
-      <label>
-        E-mailadres
-        <input type="email" name="email" required />
-      </label>
-      <label>
-        Onderwerp
-        <select name="onderwerp">
-          <option>Algemene vraag</option>
-          <option>Een pod aanvragen (persoonlijk)</option>
-          <option>Samenwerking voor bedrijven</option>
-        </select>
-      </label>
-      <label>
-        Bericht
-        <textarea name="bericht" rows="6" required></textarea>
-      </label>
-      <button class="button primary" type="submit">Versturen</button>
-    </form>
-
-    <p class="muted">Of mail direct naar <a href="mailto:info@solidpods.eu">info@solidpods.eu</a>.</p>
+  <main>
+    <div class="container section narrow">
+      <h1 data-i18n="con_title"></h1>
+      <p class="lead" data-i18n="con_lead"></p>
+      <form class="contact-form" action="mailto:info@solidpods.eu" method="post" enctype="text/plain">
+        <label>
+          <span data-i18n="con_name"></span>
+          <input type="text" name="naam" required />
+        </label>
+        <label>
+          <span data-i18n="con_email"></span>
+          <input type="email" name="email" required />
+        </label>
+        <label>
+          <span data-i18n="con_subject"></span>
+          <select name="onderwerp">
+            <option data-i18n="con_opt1"></option>
+            <option data-i18n="con_opt2"></option>
+            <option data-i18n="con_opt3"></option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="con_message"></span>
+          <textarea name="bericht" rows="6" required></textarea>
+        </label>
+        <button class="button primary" type="submit" data-i18n="con_send"></button>
+      </form>
+      <p class="muted" data-i18n="con_orMail"></p>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© <span id="year"></span> SolidPods · solidpods.eu</span>
+      <span>© <span id="year"></span> <span data-i18n="foot_copy"></span></span>
       <nav aria-label="Footer">
-        <a href="wat-zijn-solidpods.html">Wat zijn SolidPods</a>
-        <a href="bedrijven.html">Voor bedrijven</a>
-        <a href="personen.html">Voor personen</a>
-        <a href="contact.html">Contact</a>
+        <a href="wat-zijn-solidpods.html" data-i18n="nav_what"></a>
+        <a href="bedrijven.html" data-i18n="nav_business"></a>
+        <a href="personen.html" data-i18n="nav_personal"></a>
+        <a href="contact.html" data-i18n="nav_contact"></a>
       </nav>
     </div>
     <script>document.getElementById('year').textContent = new Date().getFullYear()</script>
+    <script type="module" src="assets/app.js"></script>
   </footer>
 </body>
 </html>
