@@ -1,0 +1,55 @@
+name: pr-demo-video
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Playwright installeren
+        run: |
+          npm init -y > /dev/null
+          npm install playwright > /dev/null
+          npx playwright install chromium --with-deps
+
+      - name: Skip als demo-video voor deze PR al bestaat
+        run: |
+          if gh api "repos/${{ github.repository }}/contents/demo-pr-${{ github.event.pull_request.number }}.webm?ref=${{ github.event.pull_request.head.ref }}" > /dev/null 2>&1; then
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Demo-video opnemen
+        if: env.SKIP != '1'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/demo-video.mjs
+
+      - name: Video committen naar PR-branch en becommentariëren
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add "demo-pr-${PR_NUMBER}.webm"
+          git commit -m "Demo-video voor PR #${PR_NUMBER} [skip ci]" || true
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
+          cat > /tmp/comment.md <<EOF
+          🎬 Automatisch gegenereerde demo-video van deze PR: [demo-pr-${PR_NUMBER}.webm](https://github.com/${{ github.repository }}/blob/${{ github.event.pull_request.head.ref }}/demo-pr-${PR_NUMBER}.webm)
+          EOF
+          gh pr comment "${PR_NUMBER}" --repo "${{ github.repository }}" --body-file /tmp/comment.md
