@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Issue-agent: reageert op een nieuw issue, zet status op "In progress",
-// probeert het op te lossen, maakt bij succes een PR (status "In review").
-// Draait in GitHub Actions.
+// Issue-agent v3: gebruikt titel AND beschrijving (incl. genummerde eisen en
+// code-fragmenten), verifieert de fix vóór de PR, en heeft een optionele
+// LLM-fallback (AGENT_API_KEY) voor issues zonder regel.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
@@ -9,12 +9,18 @@ import { execSync } from 'node:child_process'
 const REPO = process.env.GITHUB_REPOSITORY
 const ISSUE_NUMBER = String(process.env.ISSUE_NUMBER)
 const EVENT = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
-// Bij workflow_dispatch zit er geen issue in het event: haal hem op via de API.
-const issue =
-  EVENT.issue || JSON.parse(execSync(`gh api repos/${REPO}/issues/${ISSUE_NUMBER}`, { encoding: 'utf8' }))
+const issue = EVENT.issue || JSON.parse(execSync(`gh api repos/${REPO}/issues/${ISSUE_NUMBER}`, { encoding: 'utf8' }))
 const TITLE = (issue.title || '').toLowerCase()
-const BODY = (issue.body || '').toLowerCase()
-const TEXT = `${TITLE} ${BODY}`
+const BODY_RAW = issue.body || ''
+const BODY = BODY_RAW.toLowerCase()
+const TEXT = `${TITLE}\n${BODY}`
+
+// Genummerde eisen uit de body ("1. ...", "2. ...") + code-fragmenten (backticks / HTML-tags)
+const REQUIREMENTS = BODY_RAW.split(/\n\s*\d+\./).map((s) => s.trim()).filter(Boolean)
+const SNIPPETS = [
+  ...[...BODY_RAW.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]),
+  ...[...BODY_RAW.matchAll(/<\/?[a-z][^>\n]*>/gi)].map((m) => m[0]),
+]
 
 const gh = (args) => execSync(`gh ${args}`, { encoding: 'utf8' }).trim()
 const log = (...a) => console.log('[issue-agent]', ...a)
@@ -24,18 +30,16 @@ function comment(body) {
   gh(`api repos/${REPO}/issues/${ISSUE_NUMBER}/comments -F body=@/tmp/comment.md`)
 }
 
-// Status zetten: probeer native issue-status, val terug op label.
 function setStatus(status) {
   try {
     gh(`api -X PATCH repos/${REPO}/issues/${ISSUE_NUMBER} -f status='${status}'`)
     log(`status -> ${status}`)
   } catch {
-    const label = `status: ${status.toLowerCase()}`
     try {
-      gh(`api -X POST repos/${REPO}/issues/${ISSUE_NUMBER}/labels -f labels[]='${label}'`)
-      log(`label -> ${label}`)
+      gh(`api -X POST repos/${REPO}/issues/${ISSUE_NUMBER}/labels -f labels[]='status: ${status.toLowerCase()}'`)
+      log(`label -> status: ${status.toLowerCase()}`)
     } catch (e) {
-      log(`status/label kon niet gezet worden: ${e.message}`)
+      log(`status kon niet gezet worden: ${e.message}`)
     }
   }
 }
@@ -43,12 +47,12 @@ function setStatus(status) {
 function addLabel(label) {
   try {
     gh(`api -X POST repos/${REPO}/issues/${ISSUE_NUMBER}/labels -f labels[]='${label}'`)
-  } catch (e) {
-    log(`label ${label} niet gezet: ${e.message}`)
-  }
+  } catch {}
 }
 
-// ---- Regels ----
+const HTML_FILES = ['index.html', 'wat-zijn-solidpods.html', 'bedrijven.html', 'personen.html', 'contact.html']
+
+// ---- Regels: krijgen nu ook REQUIREMENTS en SNIPPETS uit de issue-body ----
 const RULES = [
   {
     id: 'hero-contrast',
@@ -59,37 +63,70 @@ const RULES = [
       replace: '.hero h1 { color: #fff; font-size:',
       guard: (c) => c.includes('.hero h1 {') && !c.includes('.hero h1 { color: #fff;'),
     },
+    verify: (c) => c.includes('.hero h1 { color: #fff;'),
+  },
+  {
+    id: 'remove-nav-item-from-snippet',
+    matches: (t, snippets) => /remove|verwijder|weg|delete/.test(t) && snippets.some((s) => s.startsWith('<a ')),
+    apply: () => {
+      const changed = []
+      for (const f of HTML_FILES) {
+        if (!existsSync(f)) continue
+        let c = readFileSync(f, 'utf8')
+        for (const snip of SNIPPETS.filter((s) => s.startsWith('<a '))) {
+          if (c.includes(snip)) {
+            c = c.replace(snip, '')
+            changed.push(f)
+          }
+        }
+        writeFileSync(f, c)
+      }
+      return changed
+    },
+    verifyFiles: () => HTML_FILES.every((f) => !existsSync(f) || !SNIPPETS.some((s) => s.startsWith('<a ') && readFileSync(f, 'utf8').includes(s))),
   },
   {
     id: 'remove-home-nav',
-    matches: (t) => /remove|verwijder|weg|delete/.test(t) && /home|start/.test(t) && /topbar|navigatie|menu|header/i.test(t + ' ' + BODY),
-    fixFiles: ['index.html', 'wat-zijn-solidpods.html', 'bedrijven.html', 'personen.html', 'contact.html'],
-    apply: (file) => {
-      const c = readFileSync(file, 'utf8')
-      const re = /[ \t]*<a href="index\.html" data-i18n="nav_home"[^>]*><\/a>\n?/
-      if (!re.test(c)) return false
-      writeFileSync(file, c.replace(re, ''))
-      return true
+    matches: (t) => /remove|verwijder|weg|delete/.test(t) && /home|start/.test(t) && /topbar|navigatie|menu|header/.test(t),
+    apply: () => {
+      const changed = []
+      for (const f of HTML_FILES) {
+        if (!existsSync(f)) continue
+        const c = readFileSync(f, 'utf8')
+        const re = /[ \t]*<a href="index\.html" data-i18n="nav_home"[^>]*><\/a>\n?/
+        if (re.test(c)) {
+          writeFileSync(f, c.replace(re, ''))
+          changed.push(f)
+        }
+      }
+      return changed
     },
+    verifyFiles: () => HTML_FILES.every((f) => !existsSync(f) || !/data-i18n="nav_home"/.test(readFileSync(f, 'utf8'))),
   },
   {
     id: 'add-feedback-tag',
-    matches: (t) => /feedback/.test(t) && /tag|knop|link|feedback/i.test(t),
-    fixFiles: ['index.html', 'wat-zijn-solidpods.html', 'bedrijven.html', 'personen.html', 'contact.html'],
-    apply: (file) => {
-      const c = readFileSync(file, 'utf8')
-      if (c.includes('id="feedback-tag"')) return false
-      const link = '        <a id="feedback-tag" href="mailto:info@solidpods.eu?subject=Feedback">Feedback</a>\n'
-      if (!c.includes('<nav aria-label="Footer">')) return false
-      writeFileSync(file, c.replace('<nav aria-label="Footer">', '<nav aria-label="Footer">\n' + link))
-      return true
+    matches: (t) => /feedback/.test(t),
+    apply: () => {
+      const changed = []
+      for (const f of HTML_FILES) {
+        if (!existsSync(f)) continue
+        const c = readFileSync(f, 'utf8')
+        if (c.includes('id="feedback-tag"')) continue
+        const link = '        <a id="feedback-tag" href="mailto:info@solidpods.eu?subject=Feedback">Feedback</a>\n'
+        if (!c.includes('<nav aria-label="Footer">')) continue
+        writeFileSync(f, c.replace('<nav aria-label="Footer">', '<nav aria-label="Footer">\n' + link))
+        changed.push(f)
+      }
+      return changed
     },
+    verifyFiles: () => HTML_FILES.every((f) => !existsSync(f) || readFileSync(f, 'utf8').includes('id="feedback-tag"')),
   },
 ]
 
 function applyRules() {
   for (const rule of RULES) {
-    if (!rule.matches(TEXT)) continue
+    if (!rule.matches(TEXT, SNIPPETS)) continue
+    let files = []
     if (rule.fix) {
       const { file, search, replace, guard } = rule.fix
       if (!existsSync(file)) continue
@@ -97,14 +134,48 @@ function applyRules() {
       if (guard && !guard(c)) continue
       if (!c.includes(search)) continue
       writeFileSync(file, c.replace(search, replace))
-      return { rule: rule.id, files: [file] }
+      files = [file]
+      if (rule.verify && !rule.verify(readFileSync(file, 'utf8'))) {
+        log(`regel ${rule.id} geverifieerd FAILED`)
+        continue
+      }
+    } else if (rule.apply) {
+      files = rule.apply()
+      if (!files.length) continue
+      if (rule.verifyFiles && !rule.verifyFiles()) {
+        log(`regel ${rule.id} verificatie FAILED`)
+        continue
+      }
     }
-    if (rule.fixFiles) {
-      const changed = rule.fixFiles.filter((f) => existsSync(f) && rule.apply(f))
-      if (changed.length) return { rule: rule.id, files: changed }
-    }
+    log(`regel ${rule.id} toegepast + geverifieerd op: ${files.join(', ')}`)
+    return { rule: rule.id, files }
   }
   return null
+}
+
+// Optionele LLM-fallback voor issues zonder regel (vereist AGENT_API_KEY secret)
+async function tryLlm() {
+  if (!process.env.AGENT_API_KEY) return null
+  try {
+    const files = execSync(`git ls-files '*.html' '*.css' '*.js'`, { encoding: 'utf8' }).trim().split('\n')
+    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nBeschikbare bestanden: ${files.join(', ')}\nGeef ALLE te wijzigen bestanden terug als unified diff.`
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': process.env.AGENT_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }),
+    })
+    const data = await res.json()
+    const diff = data.content?.[0]?.text || ''
+    if (!diff.includes('diff --git')) return null
+    writeFileSync('/tmp/llm.patch', diff)
+    execSync('git apply /tmp/llm.patch')
+    const changed = execSync('git diff --name-only', { encoding: 'utf8' }).trim().split('\n').filter(Boolean)
+    log(`LLM-patch toegepast op: ${changed.join(', ')}`)
+    return { rule: 'llm', files: changed }
+  } catch (e) {
+    log(`LLM-fallback mislukt: ${e.message}`)
+    return null
+  }
 }
 
 function prepareBranch() {
@@ -114,10 +185,8 @@ function prepareBranch() {
   execSync('git fetch origin')
   const remoteExists = execSync(`git ls-remote --heads origin ${branch}`, { encoding: 'utf8' }).trim()
   if (remoteExists) {
-    // Branch bestaat al (eerdere run): reset naar main zodat we opnieuw beginnen
     execSync(`git checkout ${branch}`)
     execSync('git reset --hard origin/main')
-    log(`bestaande branch ${branch} gereset naar origin/main`)
   } else {
     execSync(`git checkout -b ${branch}`)
   }
@@ -125,29 +194,31 @@ function prepareBranch() {
 }
 
 async function main() {
-  log(`issue #${ISSUE_NUMBER}: "${issue.title}"`)
+  log(`issue #${ISSUE_NUMBER}: "${issue.title}" (${REQUIREMENTS.length} eisen, ${SNIPPETS.length} snippets in body)`)
   setStatus('In progress')
 
   const branch = prepareBranch()
-  const applied = applyRules()
+  let applied = applyRules()
+  if (!applied) applied = await tryLlm()
+
   if (!applied) {
     addLabel('needs-triage')
     comment(
-      `🤖 Issue-agent: geen automatische fix-regel gevonden voor #${ISSUE_NUMBER} ` +
-        `("${issue.title}"). Het issue is gelabeld als \`needs-triage\` voor handmatige afhandeling.`,
+      `🤖 Issue-agent: geen automatische fix gevonden voor #${ISSUE_NUMBER} ("${issue.title}").\n` +
+        (REQUIREMENTS.length ? `Eisen uit de body:\n${REQUIREMENTS.map((r, i) => `${i + 1}. ${r.split('\n')[0]}`).join('\n')}\n` : '') +
+        'Gelabeld als `needs-triage` voor handmatige afhandeling.',
     )
     log('geen fix; getriaged')
     return
   }
 
-  // Demo-video opnemen van de site mét de fix (werkt via file:// op de werkende tree)
+  // Demo-video van de site mét fix
   let videoFile = null
   try {
     execSync('node scripts/demo-video.mjs', {
       env: { ...process.env, VIDEO_OUT: `demo-issue-${ISSUE_NUMBER}.webm`, PR_NUMBER: ISSUE_NUMBER },
     })
     videoFile = `demo-issue-${ISSUE_NUMBER}.webm`
-    log('demo-video opgenomen:', videoFile)
   } catch (e) {
     log(`demo-video mislukt (gaat verder zonder): ${e.message}`)
   }
@@ -158,7 +229,7 @@ async function main() {
 
   writeFileSync(
     '/tmp/pr-body.md',
-    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}${videoFile ? `\n- Demo-video van de oplossing: \`${videoFile}\`` : ''}\n\nCloses #${ISSUE_NUMBER}\n`,
+    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}${videoFile ? `\n- Demo-video: \`${videoFile}\`` : ''}\n\n## Eisen uit het issue\n${REQUIREMENTS.map((r, i) => `${i + 1}. ${r.split('\n')[0]}`).join('\n') || '(geen genummerde eisen)'}\n\nCloses #${ISSUE_NUMBER}\n`,
   )
   writeFileSync('/tmp/pr-title.txt', `Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)`)
   const pr = gh(
@@ -167,7 +238,7 @@ async function main() {
   )
   log('PR aangemaakt:', pr)
   setStatus('In review')
-  comment(`🤖 Issue-agent: automatische fix voor #${ISSUE_NUMBER} staat in ${branch} — PR: ${pr}`)
+  comment(`🤖 Issue-agent: fix voor #${ISSUE_NUMBER} (regel \`${applied.rule}\`) staat in ${branch} — PR: ${pr}${videoFile ? `\nDemo-video: \`${videoFile}\` in de branch` : ''}`)
 }
 
 main().catch((e) => {
