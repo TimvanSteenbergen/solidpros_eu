@@ -7,9 +7,11 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
 const REPO = process.env.GITHUB_REPOSITORY
+const ISSUE_NUMBER = String(process.env.ISSUE_NUMBER)
 const EVENT = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
-const issue = EVENT.issue
-const ISSUE_NUMBER = String(issue.number)
+// Bij workflow_dispatch zit er geen issue in het event: haal hem op via de API.
+const issue =
+  EVENT.issue || JSON.parse(execSync(`gh api repos/${REPO}/issues/${ISSUE_NUMBER}`, { encoding: 'utf8' }))
 const TITLE = (issue.title || '').toLowerCase()
 const BODY = (issue.body || '').toLowerCase()
 const TEXT = `${TITLE} ${BODY}`
