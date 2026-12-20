@@ -123,6 +123,8 @@ async function main() {
   }
 
   const branch = `agent/fix-issue-${ISSUE_NUMBER}-f46487`
+  execSync('git config user.email "github-actions[bot]@users.noreply.github.com"')
+  execSync('git config user.name "github-actions[bot]"')
   execSync(`git checkout -b ${branch}`)
   execSync(`git add ${applied.files.join(' ')}`)
   execSync(`git commit -m "Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)"`)
