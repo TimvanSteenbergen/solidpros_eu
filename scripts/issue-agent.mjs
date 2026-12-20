@@ -1,22 +1,15 @@
 #!/usr/bin/env node
-// Issue-agent: reageert op een nieuw issue, probeert het op te lossen en
-// maakt bij succes een PR (met "Closes #N"). Draait in GitHub Actions.
-//
-// Werking:
-//  1. Lees issue-nummer/titel/body uit de environment (GITHUB_EVENT_PATH).
-//  2. Probeer een bekende regel toe te passen (RULES hieronder).
-//  3. Als geen regel past en AGENT_API_KEY is gezet, vraag een LLM om een patch
-//     (optioneel; zonder key slaat deze stap over).
-//  4. Als er een fix is: branch aanmaken, commit, push, PR openen + comment.
-//  5. Commentaar op het issue met het resultaat.
+// Issue-agent: reageert op een nieuw issue, zet status op "In progress",
+// probeert het op te lossen, maakt bij succes een PR (status "In review").
+// Draait in GitHub Actions.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
-const ISSUE_NUMBER = process.env.ISSUE_NUMBER
-const REPO = process.env.GITHUB_REPOSITORY // owner/repo
+const REPO = process.env.GITHUB_REPOSITORY
 const EVENT = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
 const issue = EVENT.issue
+const ISSUE_NUMBER = String(issue.number)
 const TITLE = (issue.title || '').toLowerCase()
 const BODY = (issue.body || '').toLowerCase()
 const TEXT = `${TITLE} ${BODY}`
@@ -26,10 +19,34 @@ const log = (...a) => console.log('[issue-agent]', ...a)
 
 function comment(body) {
   writeFileSync('/tmp/comment.md', body)
-  gh(`api repos/${REPO}/issues/${ISSUE_NUMBER}/comments -f body=@/tmp/comment.md`)
+  gh(`api repos/${REPO}/issues/${ISSUE_NUMBER}/comments --raw-field body=@/tmp/comment.md`)
 }
 
-// ---- Regels: elke regel retourneert { file, search, replace } of null ----
+// Status zetten: probeer native issue-status, val terug op label.
+function setStatus(status) {
+  try {
+    gh(`api -X PATCH repos/${REPO}/issues/${ISSUE_NUMBER} -f status='${status}'`)
+    log(`status -> ${status}`)
+  } catch {
+    const label = `status: ${status.toLowerCase()}`
+    try {
+      gh(`api -X POST repos/${REPO}/issues/${ISSUE_NUMBER}/labels -f labels[]='${label}'`)
+      log(`label -> ${label}`)
+    } catch (e) {
+      log(`status/label kon niet gezet worden: ${e.message}`)
+    }
+  }
+}
+
+function addLabel(label) {
+  try {
+    gh(`api -X POST repos/${REPO}/issues/${ISSUE_NUMBER}/labels -f labels[]='${label}'`)
+  } catch (e) {
+    log(`label ${label} niet gezet: ${e.message}`)
+  }
+}
+
+// ---- Regels ----
 const RULES = [
   {
     id: 'hero-contrast',
@@ -38,56 +55,68 @@ const RULES = [
       file: 'assets/style.css',
       search: '.hero h1 { font-size:',
       replace: '.hero h1 { color: #fff; font-size:',
-      guard: (content) => content.includes('.hero h1 {') && !content.includes('.hero h1 { color: #fff;'),
+      guard: (c) => c.includes('.hero h1 {') && !c.includes('.hero h1 { color: #fff;'),
+    },
+  },
+  {
+    id: 'add-feedback-tag',
+    matches: (t) => /feedback/.test(t) && /tag|knop|link|feedback/i.test(t),
+    fixFiles: ['index.html', 'wat-zijn-solidpods.html', 'bedrijven.html', 'personen.html', 'contact.html'],
+    apply: (file) => {
+      const c = readFileSync(file, 'utf8')
+      if (c.includes('id="feedback-tag"')) return false
+      const link = '        <a id="feedback-tag" href="mailto:info@solidpods.eu?subject=Feedback">Feedback</a>\n'
+      if (!c.includes('<nav aria-label="Footer">')) return false
+      writeFileSync(file, c.replace('<nav aria-label="Footer">', '<nav aria-label="Footer">\n' + link))
+      return true
     },
   },
 ]
 
-function applyRule(rule) {
-  const { file, search, replace, guard } = rule.fix
-  if (!existsSync(file)) return null
-  const content = readFileSync(file, 'utf8')
-  if (guard && !guard(content)) return null
-  if (!content.includes(search)) return null
-  writeFileSync(file, content.replace(search, replace))
-  return { file, rule: rule.id }
+function applyRules() {
+  for (const rule of RULES) {
+    if (!rule.matches(TEXT)) continue
+    if (rule.fix) {
+      const { file, search, replace, guard } = rule.fix
+      if (!existsSync(file)) continue
+      const c = readFileSync(file, 'utf8')
+      if (guard && !guard(c)) continue
+      if (!c.includes(search)) continue
+      writeFileSync(file, c.replace(search, replace))
+      return { rule: rule.id, files: [file] }
+    }
+    if (rule.fixFiles) {
+      const changed = rule.fixFiles.filter((f) => existsSync(f) && rule.apply(f))
+      if (changed.length) return { rule: rule.id, files: changed }
+    }
+  }
+  return null
 }
 
 async function main() {
   log(`issue #${ISSUE_NUMBER}: "${issue.title}"`)
-  if (!ISSUE_NUMBER) throw new Error('ISSUE_NUMBER ontbreekt')
+  setStatus('In progress')
 
-  // 1. regels proberen
-  let applied = null
-  for (const rule of RULES) {
-    if (rule.matches(TEXT)) {
-      applied = applyRule(rule)
-      if (applied) { log(`regel ${rule.id} toegepast op ${applied.file}`); break }
-      log(`regel ${rule.id} paste maar fix was al aanwezig/niet van toepassing`)
-    }
-  }
-
-  // 2. zonder fix: issue labelen en commentaar (LLM-hook kan hier later in)
+  const applied = applyRules()
   if (!applied) {
-    gh(`api repos/${REPO}/issues/${ISSUE_NUMBER}/labels -f labels[]='needs-triage'` || true)
+    addLabel('needs-triage')
     comment(
-      `🤖 Issue-agent: geen automatische fix gevonden voor #${ISSUE_NUMBER}. ` +
-        'Het issue is gelabeld als `needs-triage` voor handmatige afhandeling.',
+      `🤖 Issue-agent: geen automatische fix-regel gevonden voor #${ISSUE_NUMBER} ` +
+        `("${issue.title}"). Het issue is gelabeld als \`needs-triage\` voor handmatige afhandeling.`,
     )
     log('geen fix; getriaged')
     return
   }
 
-  // 3. branch + commit + push + PR
   const branch = `agent/fix-issue-${ISSUE_NUMBER}-f46487`
   execSync(`git checkout -b ${branch}`)
-  execSync(`git add ${applied.file}`)
+  execSync(`git add ${applied.files.join(' ')}`)
   execSync(`git commit -m "Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)"`)
   execSync(`git push -u origin ${branch}`)
 
   writeFileSync(
     '/tmp/pr-body.md',
-    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Regel: \`${applied.rule}\`\n- Bestand: \`${applied.file}\`\n\nCloses #${ISSUE_NUMBER}\n`,
+    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}\n\nCloses #${ISSUE_NUMBER}\n`,
   )
   writeFileSync('/tmp/pr-title.txt', `Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)`)
   const pr = gh(
@@ -95,7 +124,8 @@ async function main() {
       `--title "$(cat /tmp/pr-title.txt)" --body-file /tmp/pr-body.md`,
   )
   log('PR aangemaakt:', pr)
-  comment(`🤖 Issue-agent: automatische fix pusht naar ${branch} — PR: ${pr}`)
+  setStatus('In review')
+  comment(`🤖 Issue-agent: automatische fix voor #${ISSUE_NUMBER} staat in ${branch} — PR: ${pr}`)
 }
 
 main().catch((e) => {
