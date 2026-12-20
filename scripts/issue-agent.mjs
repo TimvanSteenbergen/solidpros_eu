@@ -107,10 +107,28 @@ function applyRules() {
   return null
 }
 
+function prepareBranch() {
+  const branch = `agent/fix-issue-${ISSUE_NUMBER}-f46487`
+  execSync('git config user.email "github-actions[bot]@users.noreply.github.com"')
+  execSync('git config user.name "github-actions[bot]"')
+  execSync('git fetch origin')
+  const remoteExists = execSync(`git ls-remote --heads origin ${branch}`, { encoding: 'utf8' }).trim()
+  if (remoteExists) {
+    // Branch bestaat al (eerdere run): reset naar main zodat we opnieuw beginnen
+    execSync(`git checkout ${branch}`)
+    execSync('git reset --hard origin/main')
+    log(`bestaande branch ${branch} gereset naar origin/main`)
+  } else {
+    execSync(`git checkout -b ${branch}`)
+  }
+  return branch
+}
+
 async function main() {
   log(`issue #${ISSUE_NUMBER}: "${issue.title}"`)
   setStatus('In progress')
 
+  const branch = prepareBranch()
   const applied = applyRules()
   if (!applied) {
     addLabel('needs-triage')
@@ -122,13 +140,9 @@ async function main() {
     return
   }
 
-  const branch = `agent/fix-issue-${ISSUE_NUMBER}-f46487`
-  execSync('git config user.email "github-actions[bot]@users.noreply.github.com"')
-  execSync('git config user.name "github-actions[bot]"')
-  execSync(`git checkout -b ${branch}`)
   execSync(`git add ${applied.files.join(' ')}`)
   execSync(`git commit -m "Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)"`)
-  execSync(`git push -u origin ${branch}`)
+  execSync(`git push --force-with-lease -u origin ${branch}`)
 
   writeFileSync(
     '/tmp/pr-body.md',
