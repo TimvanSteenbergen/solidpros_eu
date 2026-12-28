@@ -1,13 +1,24 @@
 <?php
 // Configuratie voor api/feedback.php.
 //
-// Kopieer dit bestand naar api/config.php OP DE SERVER (niet via git —
-// config.php staat in .gitignore) en vul je token in.
+// Het token staat bij voorkeur BUITEN de webroot: dan kan het bestand nooit
+// via HTTP gedownload worden, ook niet bij een misconfiguratie van de server.
+// feedback.php zoekt de configuratie op deze plekken (eerste die bestaat wint):
+//
+// 1. het pad in de omgevingsvariabele SOLIDPROS_FEEDBACK_CONFIG (expliciet)
+// 2. één map boven de webroot: solidpros-feedback-config.php
+//    (bij DOCUMENT_ROOT = .../public_html dus: .../solidpros-feedback-config.php)
+// 3. fallback: api/config.php naast feedback.php (staat in .gitignore)
+//
+// Kies optie 2 als je hoster een map boven public_html toestaat; anders optie 3.
+// Zet NOOIT back-ups (config.php.bak, ~, .old) in de webroot: die worden als
+// platte tekst geserveerd en lekken het token.
 //
 // Token aanmaken: GitHub → Settings → Developer settings → Personal access
 // tokens → Fine-grained tokens → Generate new token:
 //   - Repository access: Only select repositories → solidpros_eu
 //   - Permissions → Issues: Read and write (verder niets)
+//   - Zet een vervaldatum en roteer het token af en toe.
 return [
     'token' => 'JOUW_FINE_GRAINED_TOKEN_HIER',
     'repo'  => 'TimvanSteenbergen/solidpros_eu',

@@ -2,8 +2,9 @@
 // Feedback-endpoint voor solidpros.eu (issue: feedback zonder GitHub-login).
 //
 // De bezoeker POST het formulier naar dit script; dit script maakt namens
-// hem een issue aan in de GitHub-repo via de API. Het token staat in
-// config.php (staat in .gitignore en wordt alleen op de server gezet).
+// hem een issue aan in de GitHub-repo via de API. Het token staat in een
+// config-bestand bij voorkeur BUITEN de webroot (nooit downloadbaar),
+// met fallback naar api/config.php (staat in .gitignore).
 //
 // Beveiliging:
 // - honeypot-veld 'website' (bots vullen dit in; wordt stil genegeerd)
@@ -22,7 +23,34 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     respond(405, ['ok' => false, 'error' => 'Alleen POST is toegestaan']);
 }
 
-$config = require __DIR__ . '/config.php';
+// Config laden. Volgorde (eerste die bestaat wint):
+// 1. pad uit de omgevingsvariabele SOLIDPROS_FEEDBACK_CONFIG (expliciet)
+// 2. één map boven de webroot: solidpros-feedback-config.php — dan kan het
+//    bestand nooit via HTTP gedownload worden, ook niet bij misconfiguratie
+// 3. fallback: api/config.php naast dit script (staat in .gitignore)
+$configPaths = [];
+$envPath = getenv('SOLIDPROS_FEEDBACK_CONFIG');
+if (is_string($envPath) && $envPath !== '') {
+    $configPaths[] = $envPath;
+}
+$documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+if (is_string($documentRoot) && $documentRoot !== '') {
+    // rtrim voorkomt dat een trailing slash dirname() op het verkeerde pad zet.
+    $configPaths[] = dirname(rtrim($documentRoot, '/\\')) . '/solidpros-feedback-config.php';
+}
+$configPaths[] = __DIR__ . '/config.php';
+
+$config = null;
+foreach ($configPaths as $path) {
+    if (is_file($path)) {
+        $config = require $path;
+        break;
+    }
+}
+if (!is_array($config)) {
+    respond(500, ['ok' => false, 'error' => 'Server is niet geconfigureerd (config ontbreekt)']);
+}
+
 $token = $config['token'] ?? '';
 $repo  = $config['repo']  ?? 'TimvanSteenbergen/solidpros_eu';
 if (!is_string($token) || $token === '') {

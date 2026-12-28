@@ -1,2 +1,3 @@
 # Server-only configuratie met het GitHub-token; nooit committen.
 api/config.php
+solidpros-feedback-config.php
