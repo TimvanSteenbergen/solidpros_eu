@@ -52,8 +52,53 @@ function addLabel(label) {
 
 const HTML_FILES = ['index.html', 'wat-zijn-solidpods.html', 'bedrijven.html', 'personen.html', 'contact.html']
 
+// Haalt uit titel/body een letterlijke vervanging: Vervang "X" door "Y".
+// Gebruikt de ONbewerkte titel/body (hoofdlettergevoelig!), niet de
+// lowercased TEXT - "Daardoor" en "daardoor" zijn immers verschillende
+// strings en juist dáár gaat het bij dit soort feedback om.
+function extractReplacement() {
+  const raw = `${issue.title || ''}\n${BODY_RAW}`
+  const m = raw.match(/vervang\s+["“”']([^"“”'\n]+)["“”']\s+door\s+["“”']([^"“”'\n]+)["“”']/i)
+  if (!m) return null
+  return { from: m[1], to: m[2] }
+}
+
 // ---- Regels: krijgen nu ook REQUIREMENTS en SNIPPETS uit de issue-body ----
 const RULES = [
+  {
+    // Algemene tekstvervanging uit de feedback zelf: "Vervang X door Y".
+    // Staat bewust BOVEN de andere regels: de feedback-titel/-body is
+    // leidend, niet een oude regel die toevallig op een trefwoord matcht.
+    id: 'vervang-text',
+    matches: () => extractReplacement() !== null,
+    apply: () => {
+      const { from, to } = extractReplacement()
+      const files = execSync(`git ls-files '*.html' '*.js' '*.css' '*.json' '*.md'`, { encoding: 'utf8' })
+        .trim()
+        .split('\n')
+        .filter(Boolean)
+      const changed = []
+      for (const f of files) {
+        if (!existsSync(f)) continue
+        const c = readFileSync(f, 'utf8')
+        if (!c.includes(from)) continue
+        writeFileSync(f, c.split(from).join(to))
+        changed.push(f)
+      }
+      log(`vervang-text: "${from}" -> "${to}" in ${changed.length} bestand(en)`)
+      return changed
+    },
+    verifyFiles: () => {
+      const { from, to } = extractReplacement()
+      const files = execSync(`git ls-files '*.html' '*.js' '*.css' '*.json' '*.md'`, { encoding: 'utf8' })
+        .trim()
+        .split('\n')
+        .filter(Boolean)
+      const stillThere = files.some((f) => existsSync(f) && readFileSync(f, 'utf8').includes(from))
+      const nowThere = files.some((f) => existsSync(f) && readFileSync(f, 'utf8').includes(to))
+      return !stillThere && nowThere
+    },
+  },
   {
     id: 'hero-contrast',
     matches: (t) => /onleesbaar|contrast|kleur|leesbaar/.test(t) && /hero|titel|kop/i.test(t),
@@ -105,7 +150,12 @@ const RULES = [
   },
   {
     id: 'add-feedback-tag',
-    matches: (t) => /feedback/.test(t),
+    // LET OP: feedback-issues beginnen steevast met "[feedback]" in de
+    // titel - dáár mogen we NIET op matchen, want dan pakt elke
+    // feedback-issue deze oude regel (dat was de bug bij #8). Alleen
+    // matchen als de feedback echt om een feedback-knop/link/tag vraagt.
+    matches: (t) =>
+      /feedback/.test(t) && /(toevoeg|toevoegen|knop|link|tag|footer|mailto)/.test(t),
     apply: () => {
       const changed = []
       for (const f of HTML_FILES) {
@@ -224,12 +274,19 @@ async function main() {
   }
 
   execSync(`git add ${applied.files.join(' ')}${videoFile ? ' ' + videoFile : ''}`)
-  execSync(`git commit -m "Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)${videoFile ? ' + demo-video' : ''}"`)
+  // Commit-message via bestand: de issue-titel kan aanhalingstekens
+  // bevatten, die breken een -m "..." op de shell.
+  writeFileSync(
+    '/tmp/commit-msg.txt',
+    `Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)${videoFile ? ' + demo-video' : ''}\n\n` +
+      `Issue-titel: ${issue.title}\n`,
+  )
+  execSync('git commit -F /tmp/commit-msg.txt')
   execSync(`git push --force-with-lease -u origin ${branch}`)
 
   writeFileSync(
     '/tmp/pr-body.md',
-    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}${videoFile ? `\n- Demo-video: \`${videoFile}\`` : ''}\n\n## Eisen uit het issue\n${REQUIREMENTS.map((r, i) => `${i + 1}. ${r.split('\n')[0]}`).join('\n') || '(geen genummerde eisen)'}\n\nCloses #${ISSUE_NUMBER}\n`,
+    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Issue-titel: ${issue.title}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}${videoFile ? `\n- Demo-video: \`${videoFile}\`` : ''}\n\n## Issue-beschrijving\n${BODY_RAW}\n\n## Eisen uit het issue\n${REQUIREMENTS.map((r, i) => `${i + 1}. ${r.split('\n')[0]}`).join('\n') || '(geen genummerde eisen)'}\n\nCloses #${ISSUE_NUMBER}\n`,
   )
   writeFileSync('/tmp/pr-title.txt', `Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)`)
   // Idempotent: als er al een PR voor deze branch is, hergebruik/update die
