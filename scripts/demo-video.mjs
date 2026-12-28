@@ -25,7 +25,11 @@ await page.waitForTimeout(1200)
 await page.goto(BASE + 'bedrijven.html?lang=nl')
 await page.waitForTimeout(1200)
 const video = page.video()
+// Volgorde is essentieel: saveAs moet vóór context.close()/browser.close()
+// — daarna is de video-bron weg ("Target page, context or browser has
+// been closed"). Eerst de pagina sluiten rondt de opname af.
+await page.close()
+await video.saveAs(OUT)
 await context.close()
 await browser.close()
-await video.saveAs(OUT)
 console.log('demo-video opgeslagen:', OUT)
