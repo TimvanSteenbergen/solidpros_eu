@@ -11,7 +11,7 @@ export const STRINGS = {
   nl: {
     nav_home: 'Home', nav_what: 'Wat zijn SolidPods', nav_business: 'Voor bedrijven', nav_personal: 'Voor personen', nav_contact: 'Contact',
     home_heroTitle: 'Uw data. Uw pod. Uw regels.',
-    home_heroLead: 'SolidPods geeft iedereen een eigen, veilige online plek voor persoonlijke data — een pod. Jij bepaalt wie wat mag zien. Bedrijven bewaren Daardoor minder klantgegevens.',
+    home_heroLead: 'SolidPods geeft iedereen een eigen, veilige online plek voor persoonlijke data — een pod. Jij bepaalt wie wat mag zien. Bedrijven bewaren daardoor minder klantgegevens.',
     home_ctaWhat: 'Wat zijn SolidPods?', home_ctaContact: 'Neem contact op',
     home_cardBTitle: 'Voor bedrijven', home_cardBText: 'Bewaar minder persoonsdata in uw eigen applicaties. Door data te offloaden naar de pod van de klant wordt uw organisatie een minder interessant doelwit voor hackers.',
     home_cardPTitle: 'Voor personen', home_cardPText: 'Eén veilige plek voor al uw informatie, zelf beheer over wie uw data kan inzien, berichten ontvangen van iedereen, en 1-op-1 contact met anderen.',
