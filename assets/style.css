@@ -236,3 +236,6 @@ h2 { color: var(--navy); }
 #feedback-form input, #feedback-form textarea {
   font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 8px;
 }
+
+/* Succesmelding feedback-formulier (zonder GitHub-login) */
+.fb-success { color: #1a7f37; font-weight: 600; }

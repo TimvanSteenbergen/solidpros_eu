@@ -66,7 +66,9 @@ const STRINGS = {
     fb_shot: 'Screenshot van deze pagina (optioneel)',
     fb_file: 'Document (ODF, max 1MB)',
     fb_submit: 'Registreer mijn verzoek',
-    fb_note: 'Je wordt doorgestuurd naar GitHub om het issue te bevestigen. Status wordt op Todo gezet.',
+    fb_success: 'Bedankt! Je verzoek is geregistreerd.',
+    fb_failed: 'Registreren mislukt. Probeer het later opnieuw.',
+    fb_note: 'Je verzoek wordt direct geregistreerd. Je hebt geen GitHub-account nodig.',
     fb_close: 'Sluiten',
     fb_toobig: 'Bestand is groter dan 1MB',
     fb_send: 'Open GitHub issue…',
@@ -128,7 +130,9 @@ const STRINGS = {
     fb_shot: 'Screenshot of this page (optional)',
     fb_file: 'Document (ODF, max 1MB)',
     fb_submit: 'Register my request',
-    fb_note: 'You will be forwarded to GitHub to confirm the issue. Status will be set to Todo.',
+    fb_success: 'Thank you! Your request has been registered.',
+    fb_failed: 'Registration failed. Please try again later.',
+    fb_note: 'Your request is registered directly. You do not need a GitHub account.',
     fb_close: 'Close',
     fb_toobig: 'File is larger than 1MB',
     fb_send: 'Open GitHub issue…',
@@ -190,7 +194,9 @@ const STRINGS = {
     fb_shot: 'Screenshot dieser Seite (optional)',
     fb_file: 'Dokument (ODF, max. 1MB)',
     fb_submit: 'Anfrage registrieren',
-    fb_note: 'Sie werden zu GitHub weitergeleitet, um das Issue zu bestätigen. Status wird auf Todo gesetzt.',
+    fb_success: 'Danke! Deine Anfrage wurde registriert.',
+    fb_failed: 'Registrierung fehlgeschlagen. Bitte versuche es später erneut.',
+    fb_note: 'Deine Anfrage wird direkt registriert. Du brauchst kein GitHub-Konto.',
     fb_close: 'Schließen',
     fb_toobig: 'Datei ist größer als 1MB',
     fb_send: 'GitHub-Issue öffnen…',
@@ -252,7 +258,9 @@ const STRINGS = {
     fb_shot: 'Capture de cette page (facultatif)',
     fb_file: 'Document (ODF, max 1 Mo)',
     fb_submit: 'Enregistrer ma demande',
-    fb_note: 'Vous serez redirigé vers GitHub pour confirmer le ticket. Le statut sera défini sur Todo.',
+    fb_success: 'Merci ! Votre demande a été enregistrée.',
+    fb_failed: 'Échec de l’enregistrement. Veuillez réessayer plus tard.',
+    fb_note: 'Votre demande est enregistrée directement. Vous n’avez pas besoin d’un compte GitHub.',
     fb_close: 'Fermer',
     fb_toobig: 'Fichier supérieur à 1 Mo',
     fb_send: 'Ouvrir le ticket GitHub…',
@@ -314,7 +322,9 @@ const STRINGS = {
     fb_shot: 'Captura de esta página (opcional)',
     fb_file: 'Documento (ODF, máx 1MB)',
     fb_submit: 'Registrar mi solicitud',
-    fb_note: 'Te llevaremos a GitHub para confirmar la incidencia. El estado será Todo.',
+    fb_success: '¡Gracias! Tu solicitud ha sido registrada.',
+    fb_failed: 'Error al registrar. Inténtalo de nuevo más tarde.',
+    fb_note: 'Tu solicitud se registra directamente. No necesitas una cuenta de GitHub.',
     fb_close: 'Cerrar',
     fb_toobig: 'El archivo supera 1MB',
     fb_send: 'Abrir incidencia en GitHub…',
@@ -376,7 +386,9 @@ const STRINGS = {
     fb_shot: 'Screenshot di questa pagina (opzionale)',
     fb_file: 'Documento (ODF, max 1MB)',
     fb_submit: 'Registra la mia richiesta',
-    fb_note: 'Verrai reindirizzato a GitHub per confermare la issue. Stato impostato su Todo.',
+    fb_success: 'Grazie! La tua richiesta è stata registrata.',
+    fb_failed: 'Registrazione non riuscita. Riprova più tardi.',
+    fb_note: 'La tua richiesta viene registrata direttamente. Non serve un account GitHub.',
     fb_close: 'Chiudi',
     fb_toobig: 'File superiore a 1MB',
     fb_send: 'Apri issue su GitHub…',
@@ -438,7 +450,9 @@ const STRINGS = {
     fb_shot: 'Captura desta página (opcional)',
     fb_file: 'Documento (ODF, máx 1MB)',
     fb_submit: 'Registar o meu pedido',
-    fb_note: 'Será encaminhado para o GitHub para confirmar a issue. Estado será Todo.',
+    fb_success: 'Obrigado! O teu pedido foi registado.',
+    fb_failed: 'Falha no registo. Tenta novamente mais tarde.',
+    fb_note: 'O teu pedido é registado diretamente. Não precisas de uma conta GitHub.',
     fb_close: 'Fechar',
     fb_toobig: 'Ficheiro maior que 1MB',
     fb_send: 'Abrir issue no GitHub…',
@@ -500,7 +514,9 @@ const STRINGS = {
     fb_shot: 'Zrzut tej strony (opcjonalnie)',
     fb_file: 'Dokument (ODF, maks 1MB)',
     fb_submit: 'Zarejestruj moją prośbę',
-    fb_note: 'Przejdziesz do GitHub, aby potwierdzić zgłoszenie. Status: Todo.',
+    fb_success: 'Dziękujemy! Twoje zgłoszenie zostało zarejestrowane.',
+    fb_failed: 'Rejestracja nie powiodła się. Spróbuj ponownie później.',
+    fb_note: 'Twoje zgłoszenie jest rejestrowane bezpośrednio. Nie potrzebujesz konta GitHub.',
     fb_close: 'Zamknij',
     fb_toobig: 'Plik większy niż 1MB',
     fb_send: 'Otwórz zgłoszenie na GitHubie…',
@@ -562,7 +578,9 @@ const STRINGS = {
     fb_shot: 'Skärmbild av sidan (valfritt)',
     fb_file: 'Dokument (ODF, max 1MB)',
     fb_submit: 'Registrera min förfrågan',
-    fb_note: 'Du skickas till GitHub för att bekräfta ärendet. Status sätts till Todo.',
+    fb_success: 'Tack! Din förfrågan har registrerats.',
+    fb_failed: 'Registreringen misslyckades. Försök igen senare.',
+    fb_note: 'Din förfrågan registreras direkt. Du behöver inget GitHub-konto.',
     fb_close: 'Stäng',
     fb_toobig: 'Filen är större än 1MB',
     fb_send: 'Öppna GitHub-ärende…',
@@ -624,7 +642,9 @@ const STRINGS = {
     fb_shot: 'Skærmbillede af siden (valgfrit)',
     fb_file: 'Dokument (ODF, maks 1MB)',
     fb_submit: 'Registrer min forespørgsel',
-    fb_note: 'Du videresendes til GitHub for at bekræfte issuet. Status sættes til Todo.',
+    fb_success: 'Tak! Din anmodning er registreret.',
+    fb_failed: 'Registreringen mislykkedes. Prøv igen senere.',
+    fb_note: 'Din anmodning registreres direkte. Du behøver ikke en GitHub-konto.',
     fb_close: 'Luk',
     fb_toobig: 'Filen er større end 1MB',
     fb_send: 'Åbn GitHub-issue…',
@@ -686,7 +706,9 @@ const STRINGS = {
     fb_shot: 'Ruudunkaappaus sivusta (valinnainen)',
     fb_file: 'Dokumentti (ODF, enint. 1MB)',
     fb_submit: 'Rekisteröi pyyntöni',
-    fb_note: 'Sinut ohjataan GitHubiin vahvistamaan issuen. Tila asetetaan Todo.',
+    fb_success: 'Kiitos! Pyyntösi on rekisteröity.',
+    fb_failed: 'Rekisteröinti epäonnistui. Yritä myöhemmin uudelleen.',
+    fb_note: 'Pyyntösi rekisteröidään suoraan. Et tarvitse GitHub-tiliä.',
     fb_close: 'Sulje',
     fb_toobig: 'Tiedosto yli 1MB',
     fb_send: 'Avaa GitHub-issue…',
@@ -748,7 +770,9 @@ const STRINGS = {
     fb_shot: 'Selle lehe ekraanipilt (valikuline)',
     fb_file: 'Dokument (ODF, max 1MB)',
     fb_submit: 'Registreeri minu taotlus',
-    fb_note: 'Sind suunatakse GitHubi, et issue kinnitada. Olek seatakse Todo.',
+    fb_success: 'Aitäh! Teie taotlus on registreeritud.',
+    fb_failed: 'Registreerimine ebaõnnestus. Proovi hiljem uuesti.',
+    fb_note: 'Teie taotlus registreeritakse otse. GitHubi kontot pole vaja.',
     fb_close: 'Sulge',
     fb_toobig: 'Fail on suurem kui 1MB',
     fb_send: 'Ava GitHubi issue…',
@@ -810,7 +834,9 @@ const STRINGS = {
     fb_shot: 'Екранна снимка на страницата (по избор)',
     fb_file: 'Документ (ODF, макс 1MB)',
     fb_submit: 'Регистрирай заявката',
-    fb_note: 'Ще бъдеш пренасочен към GitHub за потвърждение. Статус: Todo.',
+    fb_success: 'Благодарим! Заявката ви е регистрирана.',
+    fb_failed: 'Регистрацията не успя. Опитайте отново по-късно.',
+    fb_note: 'Заявката ви се регистрира директно. Не ви трябва GitHub акаунт.',
     fb_close: 'Затвори',
     fb_toobig: 'Файлът е над 1MB',
     fb_send: 'Отвори issue в GitHub…',
@@ -872,7 +898,9 @@ const STRINGS = {
     fb_shot: 'Snimka ove stranice (izborno)',
     fb_file: 'Dokument (ODF, maks 1MB)',
     fb_submit: 'Registriraj moj zahtjev',
-    fb_note: 'Bit ćete preusmjereni na GitHub za potvrdu issuea. Status će biti Todo.',
+    fb_success: 'Hvala! Vaš zahtjev je registriran.',
+    fb_failed: 'Registracija nije uspjela. Pokušajte ponovno kasnije.',
+    fb_note: 'Vaš zahtjev se registrira izravno. GitHub račun nije potreban.',
     fb_close: 'Zatvori',
     fb_toobig: 'Datoteka je veća od 1MB',
     fb_send: 'Otvori GitHub issue…',
@@ -934,7 +962,9 @@ const STRINGS = {
     fb_shot: 'Snímek stránky (volitelné)',
     fb_file: 'Dokument (ODF, max 1MB)',
     fb_submit: 'Registrovat můj požadavek',
-    fb_note: 'Budete přesměrováni na GitHub k potvrzení issue. Stav bude Todo.',
+    fb_success: 'Děkujeme! Váš požadavek byl zaregistrován.',
+    fb_failed: 'Registrace se nezdařila. Zkuste to prosím později znovu.',
+    fb_note: 'Váš požadavek se registruje přímo. Účet GitHub nepotřebujete.',
     fb_close: 'Zavřít',
     fb_toobig: 'Soubor je větší než 1MB',
     fb_send: 'Otevřít issue na GitHubu…',
@@ -996,7 +1026,9 @@ const STRINGS = {
     fb_shot: 'Στιγμιότυπο σελίδας (προαιρετικό)',
     fb_file: 'Έγγραφο (ODF, μέγ. 1MB)',
     fb_submit: 'Καταχώριση αιτήματος',
-    fb_note: 'Θα μεταφερθείτε στο GitHub για επιβεβαίωση. Η κατάσταση θα είναι Todo.',
+    fb_success: 'Ευχαριστούμε! Το αίτημά σας καταχωρίστηκε.',
+    fb_failed: 'Η καταχώριση απέτυχε. Δοκιμάστε ξανά αργότερα.',
+    fb_note: 'Το αίτημά σας καταχωρίζεται άμεσα. Δεν χρειάζεστε λογαριασμό GitHub.',
     fb_close: 'Κλείσιμο',
     fb_toobig: 'Το αρχείο ξεπερνά το 1MB',
     fb_send: 'Άνοιγμα issue στο GitHub…',
@@ -1058,7 +1090,9 @@ const STRINGS = {
     fb_shot: 'Képernyőkép az oldalról (opcionális)',
     fb_file: 'Dokumentum (ODF, max 1MB)',
     fb_submit: 'Kérés regisztrálása',
-    fb_note: 'Átirányítunk a GitHubra a jegy megerősítéséhez. Állapot: Todo.',
+    fb_success: 'Köszönjük! Kérése rögzítésre került.',
+    fb_failed: 'A regisztráció nem sikerült. Próbálja újra később.',
+    fb_note: 'Kérését közvetlenül rögzítjük. Nincs szüksége GitHub-fiókra.',
     fb_close: 'Bezárás',
     fb_toobig: 'A fájl nagyobb 1MB-nál',
     fb_send: 'GitHub issue megnyitása…',
@@ -1120,7 +1154,9 @@ const STRINGS = {
     fb_shot: 'Gabhálacht den leathanach (roghnach)',
     fb_file: 'Doiciméad (ODF, uasmhéid 1MB)',
     fb_submit: 'Cláraigh m’iarratas',
-    fb_note: 'Beidh tú á atreorú chuig GitHub chun an issue a dhearbhú. Stádas: Todo.',
+    fb_success: 'Go raibh maith agat! Tá d’iarratas cláraithe.',
+    fb_failed: 'Theip ar an gclárú. Bain triail eile as níos déanaí.',
+    fb_note: 'Déantar d’iarratas a chlárú go díreach. Níl cuntas GitHub ag teastáil.',
     fb_close: 'Dún',
     fb_toobig: 'Tá an comhad níos mó ná 1MB',
     fb_send: 'Oscail issue ar GitHub…',
@@ -1182,7 +1218,9 @@ const STRINGS = {
     fb_shot: 'Lapas ekrānuzņēmums (neobligāts)',
     fb_file: 'Dokuments (ODF, maks 1MB)',
     fb_submit: 'Reģistrēt manu pieprasījumu',
-    fb_note: 'Tiksiet novirzīts uz GitHub, lai apstiprinātu issue. Statuss: Todo.',
+    fb_success: 'Paldies! Jūsu pieprasījums ir reģistrēts.',
+    fb_failed: 'Reģistrācija neizdevās. Mēģiniet vēlreiz vēlāk.',
+    fb_note: 'Jūsu pieprasījums tiek reģistrēts tieši. GitHub konts nav nepieciešams.',
     fb_close: 'Aizvērt',
     fb_toobig: 'Fails ir lielāks par 1MB',
     fb_send: 'Atvērt GitHub issue…',
@@ -1244,7 +1282,9 @@ const STRINGS = {
     fb_shot: 'Puslapio ekrano kopija (nebūtina)',
     fb_file: 'Dokumentas (ODF, maks 1MB)',
     fb_submit: 'Registruoti užklausą',
-    fb_note: 'Būsite nukreipti į GitHub patvirtinti issue. Būsena: Todo.',
+    fb_success: 'Ačiū! Jūsų prašymas užregistruotas.',
+    fb_failed: 'Registracija nepavyko. Bandykite dar kartą vėliau.',
+    fb_note: 'Jūsų prašymas registruojamas tiesiogiai. GitHub paskyros nereikia.',
     fb_close: 'Uždaryti',
     fb_toobig: 'Failas didesnis nei 1MB',
     fb_send: 'Atidaryti GitHub issue…',
@@ -1306,7 +1346,9 @@ const STRINGS = {
     fb_shot: 'Screenshot tal-paġna (mhux必需)',
     fb_file: 'Dokument (ODF, max 1MB)',
     fb_submit: 'Irreġistra t-talba/nexus',
-    fb_note: 'Se tiġi direzzjonat lejn GitHub biex tikkonferma l-issue. Status: Todo.',
+    fb_success: 'Grazzi! It-talba tiegħek ġiet reġistrata.',
+    fb_failed: 'Ir-reġistrazzjoni falliet. Erġa pprova aktar tard.',
+    fb_note: 'It-talba tiegħek tiġi reġistrata direttament. M’għandekx bżonn kont GitHub.',
     fb_close: 'Agħlaq',
     fb_toobig: 'Il-fajl hu akbar minn 1MB',
     fb_send: 'Iftaħ issue fuq GitHub…',
@@ -1368,7 +1410,9 @@ const STRINGS = {
     fb_shot: 'Captură a paginii (opțional)',
     fb_file: 'Document (ODF, max 1MB)',
     fb_submit: 'Înregistrează cererea',
-    fb_note: 'Veți fi redirecționat către GitHub pentru confirmare. Status: Todo.',
+    fb_success: 'Mulțumim! Cererea ta a fost înregistrată.',
+    fb_failed: 'Înregistrarea a eșuat. Încercați din nou mai târziu.',
+    fb_note: 'Cererea ta este înregistrată direct. Nu ai nevoie de un cont GitHub.',
     fb_close: 'Închide',
     fb_toobig: 'Fișierul depășește 1MB',
     fb_send: 'Deschide issue pe GitHub…',
@@ -1430,7 +1474,9 @@ const STRINGS = {
     fb_shot: 'Snímka stránky (voliteľné)',
     fb_file: 'Dokument (ODF, max 1MB)',
     fb_submit: 'Registrovať požiadavku',
-    fb_note: 'Budete presmerovaní na GitHub na potvrdenie issue. Stav bude Todo.',
+    fb_success: 'Ďakujeme! Vaša požiadavka bola zaregistrovaná.',
+    fb_failed: 'Registrácia zlyhala. Skúste to znova neskôr.',
+    fb_note: 'Vaša požiadavka sa registruje priamo. Účet GitHub nepotrebujete.',
     fb_close: 'Zavrieť',
     fb_toobig: 'Súbor je väčší než 1MB',
     fb_send: 'Otvoriť issue na GitHube…',
@@ -1492,7 +1538,9 @@ const STRINGS = {
     fb_shot: 'Posnetek strani (neobvezno)',
     fb_file: 'Dokument (ODF, maks 1MB)',
     fb_submit: 'Registriraj zahtevo',
-    fb_note: 'Preusmerjeni boste na GitHub za potrditev issuea. Status: Todo.',
+    fb_success: 'Hvala! Vaša zahteva je bila registrirana.',
+    fb_failed: 'Registracija ni uspela. Poskusite znova pozneje.',
+    fb_note: 'Vaša zahteva se registrira neposredno. Računa GitHub ne potrebujete.',
     fb_close: 'Zapri',
     fb_toobig: 'Datoteka je večja od 1MB',
     fb_send: 'Odpri GitHub issue…',
@@ -1548,14 +1596,16 @@ function initFeedback() {
   const close = document.getElementById('feedback-close')
   const form = document.getElementById('feedback-form')
   const err = document.getElementById('fb-error')
+  const ok = document.getElementById('fb-success')
   tab.addEventListener('click', () => { sidebar.hidden = false })
   close.addEventListener('click', () => { sidebar.hidden = true })
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sidebar.hidden = true })
 
   const MAX = 1024 * 1024 // 1MB
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault()
     err.hidden = true
+    if (ok) ok.hidden = true
     const shot = document.getElementById('fb-shot').files[0]
     const doc = document.getElementById('fb-file').files[0]
     if ((shot && shot.size > MAX) || (doc && doc.size > MAX)) {
@@ -1570,9 +1620,28 @@ function initFeedback() {
       (shot ? `\nScreenshot: ${shot.name} (${(shot.size / 1024).toFixed(0)} KB)` : '') +
       (doc ? `\nDocument: ${doc.name} (${(doc.size / 1024).toFixed(0)} KB)` : '') +
       `\nStatus: Todo`
-    const url = 'https://github.com/TimvanSteenbergen/solidpros_eu/issues/new?title=' +
-      encodeURIComponent(`[feedback] ${title}`) + '&body=' + encodeURIComponent(body)
-    window.open(url, '_blank')
+    // Honeypot: onzichtbaar veld dat alleen spam-bots invullen.
+    const website = document.getElementById('fb-website')?.value || ''
+    const btn = form.querySelector('button[type="submit"]')
+    btn.disabled = true
+    try {
+      // Geen GitHub-login meer nodig: het endpoint op de eigen server
+      // maakt de issue aan met een server-side token (api/feedback.php).
+      const res = await fetch('api/feedback.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, body, website }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`)
+      form.reset()
+      if (ok) ok.hidden = false
+    } catch {
+      err.textContent = STRINGS[detectLang()]?.fb_failed || STRINGS.nl.fb_failed
+      err.hidden = false
+    } finally {
+      btn.disabled = false
+    }
   })
 }
 initFeedback()

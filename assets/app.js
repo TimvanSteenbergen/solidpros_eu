@@ -48,14 +48,16 @@ function initFeedback() {
   const close = document.getElementById('feedback-close')
   const form = document.getElementById('feedback-form')
   const err = document.getElementById('fb-error')
+  const ok = document.getElementById('fb-success')
   tab.addEventListener('click', () => { sidebar.hidden = false })
   close.addEventListener('click', () => { sidebar.hidden = true })
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sidebar.hidden = true })
 
   const MAX = 1024 * 1024 // 1MB
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault()
     err.hidden = true
+    if (ok) ok.hidden = true
     const shot = document.getElementById('fb-shot').files[0]
     const doc = document.getElementById('fb-file').files[0]
     if ((shot && shot.size > MAX) || (doc && doc.size > MAX)) {
@@ -70,9 +72,52 @@ function initFeedback() {
       (shot ? `\nScreenshot: ${shot.name} (${(shot.size / 1024).toFixed(0)} KB)` : '') +
       (doc ? `\nDocument: ${doc.name} (${(doc.size / 1024).toFixed(0)} KB)` : '') +
       `\nStatus: Todo`
-    const url = 'https://github.com/TimvanSteenbergen/solidpros_eu/issues/new?title=' +
-      encodeURIComponent(`[feedback] ${title}`) + '&body=' + encodeURIComponent(body)
-    window.open(url, '_blank')
+    // Honeypot: onzichtbaar veld dat alleen spam-bots invullen.
+    const website = document.getElementById('fb-website')?.value || ''
+    const btn = form.querySelector('button[type="submit"]')
+    btn.disabled = true
+    try {
+      // Geen GitHub-login meer nodig: het endpoint op de eigen server
+      // maakt de issue aan met een server-side token (api/feedback.php).
+      const res = await fetch('api/feedback.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, body, website }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`)
+      form.reset()
+      if (ok) ok.hidden = false
+    } catch {
+      err.textContent = STRINGS[detectLang()]?.fb_failed || STRINGS.nl.fb_failed
+      err.hidden = false
+    } finally {
+      btn.disabled = false
+    }
   })
 }
 initFeedback()
+
+// ---- Contactformulier (issue #10) ----
+// De velden Naam en Email zijn verwijderd. Bij versturen wordt een
+// mailto opgebouwd waarin de tekst van het veld 'onderwerp' in het
+// subject komt en de tekst van veld 'Bericht' in de body — een gewone
+// mailto-form-action kan dat niet dynamisch.
+function initContactForm() {
+  const form = document.getElementById('contact-form')
+  if (!form) return
+  form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const onderwerp = document.getElementById('contact-onderwerp')
+    const bericht = document.getElementById('contact-bericht')
+    // selectedOptions[0].textContent is de (vertaalde) labeltekst die
+    // applyLang() in de option heeft gezet.
+    const subject = onderwerp?.selectedOptions?.[0]?.textContent?.trim() || ''
+    const body = bericht?.value?.trim() || ''
+    const url =
+      'mailto:info@solidpods.eu?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body)
+    window.location.href = url
+  })
+}
+initContactForm()

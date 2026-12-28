@@ -1,0 +1,14 @@
+<?php
+// Configuratie voor api/feedback.php.
+//
+// Kopieer dit bestand naar api/config.php OP DE SERVER (niet via git —
+// config.php staat in .gitignore) en vul je token in.
+//
+// Token aanmaken: GitHub → Settings → Developer settings → Personal access
+// tokens → Fine-grained tokens → Generate new token:
+//   - Repository access: Only select repositories → solidpros_eu
+//   - Permissions → Issues: Read and write (verder niets)
+return [
+    'token' => 'JOUW_FINE_GRAINED_TOKEN_HIER',
+    'repo'  => 'TimvanSteenbergen/solidpros_eu',
+];
