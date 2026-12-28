@@ -1576,3 +1576,27 @@ function initFeedback() {
   })
 }
 initFeedback()
+
+// ---- Contactformulier (issue #10) ----
+// De velden Naam en Email zijn verwijderd. Bij versturen wordt een
+// mailto opgebouwd waarin de tekst van het veld 'onderwerp' in het
+// subject komt en de tekst van veld 'Bericht' in de body — een gewone
+// mailto-form-action kan dat niet dynamisch.
+function initContactForm() {
+  const form = document.getElementById('contact-form')
+  if (!form) return
+  form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const onderwerp = document.getElementById('contact-onderwerp')
+    const bericht = document.getElementById('contact-bericht')
+    // selectedOptions[0].textContent is de (vertaalde) labeltekst die
+    // applyLang() in de option heeft gezet.
+    const subject = onderwerp?.selectedOptions?.[0]?.textContent?.trim() || ''
+    const body = bericht?.value?.trim() || ''
+    const url =
+      'mailto:info@solidpods.eu?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body)
+    window.location.href = url
+  })
+}
+initContactForm()
