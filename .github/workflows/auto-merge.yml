@@ -1,0 +1,40 @@
+name: auto-merge
+
+on:
+  pull_request_review:
+    types: [submitted]
+  # De issue-agent maakt PR's als draft; zodra zo'n PR op "ready for
+  # review" wordt gezet en alle reviews al APPROVED zijn, mergen we direct.
+  pull_request:
+    types: [ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR-nummer om handmatig te controleren (en te mergen)'
+        required: true
+        type: string
+      dry_run:
+        description: 'Alleen beslissen/tonen, niet echt mergen'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Merge PR als alle reviews approve zijn
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/auto-merge.mjs
