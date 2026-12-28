@@ -55,22 +55,28 @@ function initFeedback() {
 
   // Voorbeeldteksten: klik op een voorbeeld vult titel en omschrijving.
   // Ook als suggestielijst (datalist) bij het titelveld.
+  // Plaatsaanduidingen in de teksten: {lang} = naam van de actieve taal
+  // (zoals in de taalkeuzelijst), {code} = taalcode (voor ?lang=...).
   const lang = detectLang()
   const examples = FB_EXAMPLES[lang] || FB_EXAMPLES.nl
+  const langName = LANGS[lang] || lang
+  const fill = (text) => text.split('{lang}').join(langName).split('{code}').join(lang)
   const examplesBox = document.getElementById('fb-examples')
   if (examplesBox && examples) {
     const label = document.createElement('span')
     label.textContent = STRINGS[lang]?.fb_examples_label || STRINGS.nl.fb_examples_label
     examplesBox.appendChild(label)
     for (const ex of examples) {
+      const title = fill(ex.title)
+      const desc = fill(ex.desc)
       const btn = document.createElement('button')
       btn.type = 'button'
       btn.className = 'fb-example'
-      btn.textContent = ex.title
-      btn.title = ex.desc
+      btn.textContent = title
+      btn.title = desc
       btn.addEventListener('click', () => {
-        document.getElementById('fb-name').value = ex.title
-        document.getElementById('fb-desc').value = ex.desc
+        document.getElementById('fb-name').value = title
+        document.getElementById('fb-desc').value = desc
       })
       examplesBox.appendChild(btn)
     }
@@ -80,7 +86,7 @@ function initFeedback() {
   if (datalist && examples) {
     for (const ex of examples) {
       const opt = document.createElement('option')
-      opt.value = ex.title
+      opt.value = fill(ex.title)
       datalist.appendChild(opt)
     }
   }
