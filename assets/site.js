@@ -1555,6 +1555,29 @@ const FB_EXAMPLES = {
   ],
 }
 
+// Adjectief-vormen van talen, voor plaatsaanduiding {lang} in
+// voorbeeldteksten (bv. "Vertaalfout in de {lang} versie"). Key = taal van
+// de voorbeeldtekst (nl/en), daarbinnen de actieve taalcode. Ontbreekt een
+// vorm, dan valt app.js terug op de native taalnaam uit LANGS.
+const LANG_ADJECTIVES = {
+  nl: {
+    bg: 'Bulgaarse', hr: 'Kroatische', cs: 'Tsjechische', da: 'Deense',
+    nl: 'Nederlandse', en: 'Engelse', et: 'Estse', fi: 'Finse',
+    fr: 'Franse', de: 'Duitse', el: 'Griekse', hu: 'Hongaarse',
+    ga: 'Ierse', it: 'Italiaanse', lv: 'Letse', lt: 'Litouwse',
+    mt: 'Maltese', pl: 'Poolse', pt: 'Portugese', ro: 'Roemeense',
+    sk: 'Slowaakse', sl: 'Sloveense', es: 'Spaanse', sv: 'Zweedse',
+  },
+  en: {
+    bg: 'Bulgarian', hr: 'Croatian', cs: 'Czech', da: 'Danish',
+    nl: 'Dutch', en: 'English', et: 'Estonian', fi: 'Finnish',
+    fr: 'French', de: 'German', el: 'Greek', hu: 'Hungarian',
+    ga: 'Irish', it: 'Italian', lv: 'Latvian', lt: 'Lithuanian',
+    mt: 'Maltese', pl: 'Polish', pt: 'Portuguese', ro: 'Romanian',
+    sk: 'Slovak', sl: 'Slovenian', es: 'Spanish', sv: 'Swedish',
+  },
+}
+
 // Taalkeuze: ?lang= param > localStorage > browsertaal > fallback 'nl'
 
 function detectLang() {
@@ -1614,8 +1637,13 @@ function initFeedback() {
   // Plaatsaanduidingen in de teksten: {lang} = naam van de actieve taal
   // (zoals in de taalkeuzelijst), {code} = taalcode (voor ?lang=...).
   const lang = detectLang()
-  const examples = FB_EXAMPLES[lang] || FB_EXAMPLES.nl
-  const langName = LANGS[lang] || lang
+  // Welke voorbeelduitgave wordt getoond (andere talen vallen terug op nl);
+  // de adjectief-vorm van {lang} volgt diezelfde taal, met fallback op de
+  // native taalnaam uit LANGS als een adjectief ontbreekt.
+  const exampleLang = FB_EXAMPLES[lang] ? lang : 'nl'
+  const examples = FB_EXAMPLES[exampleLang]
+  const adjectives = LANG_ADJECTIVES[exampleLang] || {}
+  const langName = adjectives[lang] || LANGS[lang] || lang
   const fill = (text) => text.split('{lang}').join(langName).split('{code}').join(lang)
   const examplesBox = document.getElementById('fb-examples')
   if (examplesBox && examples) {

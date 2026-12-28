@@ -1,5 +1,5 @@
 // Taalkeuze: ?lang= param > localStorage > browsertaal > fallback 'nl'
-import { LANGS, STRINGS, FB_EXAMPLES } from './i18n.js'
+import { LANGS, STRINGS, FB_EXAMPLES, LANG_ADJECTIVES } from './i18n.js'
 
 export function detectLang() {
   const url = new URL(window.location.href)
@@ -58,8 +58,13 @@ function initFeedback() {
   // Plaatsaanduidingen in de teksten: {lang} = naam van de actieve taal
   // (zoals in de taalkeuzelijst), {code} = taalcode (voor ?lang=...).
   const lang = detectLang()
-  const examples = FB_EXAMPLES[lang] || FB_EXAMPLES.nl
-  const langName = LANGS[lang] || lang
+  // Welke voorbeelduitgave wordt getoond (andere talen vallen terug op nl);
+  // de adjectief-vorm van {lang} volgt diezelfde taal, met fallback op de
+  // native taalnaam uit LANGS als een adjectief ontbreekt.
+  const exampleLang = FB_EXAMPLES[lang] ? lang : 'nl'
+  const examples = FB_EXAMPLES[exampleLang]
+  const adjectives = LANG_ADJECTIVES[exampleLang] || {}
+  const langName = adjectives[lang] || LANGS[lang] || lang
   const fill = (text) => text.split('{lang}').join(langName).split('{code}').join(lang)
   const examplesBox = document.getElementById('fb-examples')
   if (examplesBox && examples) {

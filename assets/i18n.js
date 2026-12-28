@@ -1553,3 +1553,26 @@ export const FB_EXAMPLES = {
       desc: 'Please add a dark theme for the site, nice for evening use.' },
   ],
 }
+
+// Adjectief-vormen van talen, voor plaatsaanduiding {lang} in
+// voorbeeldteksten (bv. "Vertaalfout in de {lang} versie"). Key = taal van
+// de voorbeeldtekst (nl/en), daarbinnen de actieve taalcode. Ontbreekt een
+// vorm, dan valt app.js terug op de native taalnaam uit LANGS.
+export const LANG_ADJECTIVES = {
+  nl: {
+    bg: 'Bulgaarse', hr: 'Kroatische', cs: 'Tsjechische', da: 'Deense',
+    nl: 'Nederlandse', en: 'Engelse', et: 'Estse', fi: 'Finse',
+    fr: 'Franse', de: 'Duitse', el: 'Griekse', hu: 'Hongaarse',
+    ga: 'Ierse', it: 'Italiaanse', lv: 'Letse', lt: 'Litouwse',
+    mt: 'Maltese', pl: 'Poolse', pt: 'Portugese', ro: 'Roemeense',
+    sk: 'Slowaakse', sl: 'Sloveense', es: 'Spaanse', sv: 'Zweedse',
+  },
+  en: {
+    bg: 'Bulgarian', hr: 'Croatian', cs: 'Czech', da: 'Danish',
+    nl: 'Dutch', en: 'English', et: 'Estonian', fi: 'Finnish',
+    fr: 'French', de: 'German', el: 'Greek', hu: 'Hungarian',
+    ga: 'Irish', it: 'Italian', lv: 'Latvian', lt: 'Lithuanian',
+    mt: 'Maltese', pl: 'Polish', pt: 'Portuguese', ro: 'Romanian',
+    sk: 'Slovak', sl: 'Slovenian', es: 'Spanish', sv: 'Swedish',
+  },
+}
