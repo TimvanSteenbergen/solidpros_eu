@@ -298,7 +298,9 @@ async function main() {
     log('bestaande PR geüpdatet:', pr)
   } else {
     pr = gh(
-      `pr create --repo ${REPO} --draft --head ${branch} --base main ` +
+      // Geen --draft meer: PR's worden direct als ready-for-review
+      // aangemaakt, zodat de auto-merge action ze na approval kan mergen.
+      `pr create --repo ${REPO} --head ${branch} --base main ` +
         `--title "$(cat /tmp/pr-title.txt)" --body-file /tmp/pr-body.md`,
     )
     log('PR aangemaakt:', pr)
