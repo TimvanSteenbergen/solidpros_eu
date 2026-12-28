@@ -65,6 +65,7 @@ export const STRINGS = {
     fb_shot: 'Screenshot van deze pagina (optioneel)',
     fb_file: 'Document (ODF, max 1MB)',
     fb_submit: 'Registreer mijn verzoek',
+    fb_examples_label: 'Voorbeelden (klik om in te vullen):',
     fb_success: 'Bedankt! Je verzoek is geregistreerd.',
     fb_failed: 'Registreren mislukt. Probeer het later opnieuw.',
     fb_note: 'Je verzoek wordt direct geregistreerd. Je hebt geen GitHub-account nodig.',
@@ -129,6 +130,7 @@ export const STRINGS = {
     fb_shot: 'Screenshot of this page (optional)',
     fb_file: 'Document (ODF, max 1MB)',
     fb_submit: 'Register my request',
+    fb_examples_label: 'Examples (click to fill in):',
     fb_success: 'Thank you! Your request has been registered.',
     fb_failed: 'Registration failed. Please try again later.',
     fb_note: 'Your request is registered directly. You do not need a GitHub account.',
@@ -1544,4 +1546,38 @@ export const STRINGS = {
     fb_toobig: 'Datoteka je večja od 1MB',
     fb_send: 'Odpri GitHub issue…',
   },
+}
+
+// Voorbeeldteksten voor het feedbackformulier (issue: voorbeelden op het
+// formulier). Klik op een voorbeeld vult titel en omschrijving in.
+// Alleen nl en en zijn vertaald; andere talen vallen terug op nl.
+export const FB_EXAMPLES = {
+  nl: [
+    { title: 'Typfout op de homepagina',
+      desc: 'In de zin "Bedrijven bewaren daardoor minder klantgegevens" staat een spatie te veel na "daardoor".' },
+    { title: 'Contactformulier werkt niet',
+      desc: 'Als ik op "Versturen" klik gebeurt er niets. Ik gebruik Chrome op Windows.' },
+    { title: 'Pagina "Wat zijn SolidPods" is moeilijk te vinden',
+      desc: 'De link in de navigatie en de paginanaam in de URL verschillen. Graag consistente naamgeving.' },
+    { title: 'Feedback zonder GitHub-account',
+      desc: 'Ik wil graag feedback geven maar heb geen GitHub-account. Kan dat ook anoniem?' },
+    { title: 'Vertaalfout in de Duitse versie',
+      desc: 'Op ?lang=de staat bij de knop "Anfrage registrieren" maar de bevestiging blijft in het Nederlands.' },
+    { title: 'Verzoek: donkere modus',
+      desc: 'Graag een donkere weergave voor de site, fijn bij avondgebruik.' },
+  ],
+  en: [
+    { title: 'Typo on the homepage',
+      desc: 'In the hero sentence there is a double space after the word "pod".' },
+    { title: 'Contact form does not work',
+      desc: 'When I click "Send" nothing happens. I use Chrome on Windows.' },
+    { title: 'Page "What are SolidPods" is hard to find',
+      desc: 'The navigation link and the page URL use different names. Please make them consistent.' },
+    { title: 'Feedback without a GitHub account',
+      desc: 'I would like to give feedback but I do not have a GitHub account. Can it also be done anonymously?' },
+    { title: 'Translation error in the German version',
+      desc: 'On ?lang=de the button says "Anfrage registrieren" but the confirmation stays in Dutch.' },
+    { title: 'Request: dark mode',
+      desc: 'Please add a dark theme for the site, nice for evening use.' },
+  ],
 }

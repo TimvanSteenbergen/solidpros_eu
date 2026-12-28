@@ -1,5 +1,5 @@
 // Taalkeuze: ?lang= param > localStorage > browsertaal > fallback 'nl'
-import { LANGS, STRINGS } from './i18n.js'
+import { LANGS, STRINGS, FB_EXAMPLES } from './i18n.js'
 
 export function detectLang() {
   const url = new URL(window.location.href)
@@ -52,6 +52,38 @@ function initFeedback() {
   tab.addEventListener('click', () => { sidebar.hidden = false })
   close.addEventListener('click', () => { sidebar.hidden = true })
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sidebar.hidden = true })
+
+  // Voorbeeldteksten: klik op een voorbeeld vult titel en omschrijving.
+  // Ook als suggestielijst (datalist) bij het titelveld.
+  const lang = detectLang()
+  const examples = FB_EXAMPLES[lang] || FB_EXAMPLES.nl
+  const examplesBox = document.getElementById('fb-examples')
+  if (examplesBox && examples) {
+    const label = document.createElement('span')
+    label.textContent = STRINGS[lang]?.fb_examples_label || STRINGS.nl.fb_examples_label
+    examplesBox.appendChild(label)
+    for (const ex of examples) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'fb-example'
+      btn.textContent = ex.title
+      btn.title = ex.desc
+      btn.addEventListener('click', () => {
+        document.getElementById('fb-name').value = ex.title
+        document.getElementById('fb-desc').value = ex.desc
+      })
+      examplesBox.appendChild(btn)
+    }
+    examplesBox.hidden = false
+  }
+  const datalist = document.getElementById('fb-title-examples')
+  if (datalist && examples) {
+    for (const ex of examples) {
+      const opt = document.createElement('option')
+      opt.value = ex.title
+      datalist.appendChild(opt)
+    }
+  }
 
   const MAX = 1024 * 1024 // 1MB
   form.addEventListener('submit', async (e) => {
