@@ -4,9 +4,9 @@ Statische website voor SolidPods (domein: solidpods.eu). Plain HTML + CSS, geen 
 
 ## Pagina's
 - `index.html` — Home
-- `wat-zijn-solidpods.html` — Wat zijn SolidPods (uitleg voor leken)
-- `bedrijven.html` — Voor bedrijven (persoonsdata offloaden naar pods, minder interessant hackerdoel)
-- `personen.html` — Voor personen (eigen pod: opslag, toegangsbeheer, berichten, bestellingen, 1-op-1, socialmedia)
+- `solidpods.html` — Wat zijn SolidPods (uitleg voor leken)
+- `solidpods-for-companies.html` — Voor bedrijven (persoonsdata offloaden naar pods, minder interessant hackerdoel)
+- `solidpods-for-persons.html` — Voor personen (eigen pod: opslag, toegangsbeheer, berichten, bestellingen, 1-op-1, socialmedia)
 - `contact.html` — Contact
 
 ## Deployen
