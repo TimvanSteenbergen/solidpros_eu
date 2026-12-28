@@ -69,7 +69,6 @@ const STRINGS = {
     fb_examples_label: 'Voorbeelden (klik om in te vullen):',
     fb_success: 'Bedankt! Je verzoek is geregistreerd.',
     fb_failed: 'Registreren mislukt. Probeer het later opnieuw.',
-    fb_note: 'Je verzoek wordt direct geregistreerd. Je hebt geen GitHub-account nodig.',
     fb_close: 'Sluiten',
     fb_toobig: 'Bestand is groter dan 1MB',
     fb_send: 'Open GitHub issue…',
@@ -134,7 +133,6 @@ const STRINGS = {
     fb_examples_label: 'Examples (click to fill in):',
     fb_success: 'Thank you! Your request has been registered.',
     fb_failed: 'Registration failed. Please try again later.',
-    fb_note: 'Your request is registered directly. You do not need a GitHub account.',
     fb_close: 'Close',
     fb_toobig: 'File is larger than 1MB',
     fb_send: 'Open GitHub issue…',
@@ -198,7 +196,6 @@ const STRINGS = {
     fb_submit: 'Anfrage registrieren',
     fb_success: 'Danke! Deine Anfrage wurde registriert.',
     fb_failed: 'Registrierung fehlgeschlagen. Bitte versuche es später erneut.',
-    fb_note: 'Deine Anfrage wird direkt registriert. Du brauchst kein GitHub-Konto.',
     fb_close: 'Schließen',
     fb_toobig: 'Datei ist größer als 1MB',
     fb_send: 'GitHub-Issue öffnen…',
@@ -262,7 +259,6 @@ const STRINGS = {
     fb_submit: 'Enregistrer ma demande',
     fb_success: 'Merci ! Votre demande a été enregistrée.',
     fb_failed: 'Échec de l’enregistrement. Veuillez réessayer plus tard.',
-    fb_note: 'Votre demande est enregistrée directement. Vous n’avez pas besoin d’un compte GitHub.',
     fb_close: 'Fermer',
     fb_toobig: 'Fichier supérieur à 1 Mo',
     fb_send: 'Ouvrir le ticket GitHub…',
@@ -326,7 +322,6 @@ const STRINGS = {
     fb_submit: 'Registrar mi solicitud',
     fb_success: '¡Gracias! Tu solicitud ha sido registrada.',
     fb_failed: 'Error al registrar. Inténtalo de nuevo más tarde.',
-    fb_note: 'Tu solicitud se registra directamente. No necesitas una cuenta de GitHub.',
     fb_close: 'Cerrar',
     fb_toobig: 'El archivo supera 1MB',
     fb_send: 'Abrir incidencia en GitHub…',
@@ -390,7 +385,6 @@ const STRINGS = {
     fb_submit: 'Registra la mia richiesta',
     fb_success: 'Grazie! La tua richiesta è stata registrata.',
     fb_failed: 'Registrazione non riuscita. Riprova più tardi.',
-    fb_note: 'La tua richiesta viene registrata direttamente. Non serve un account GitHub.',
     fb_close: 'Chiudi',
     fb_toobig: 'File superiore a 1MB',
     fb_send: 'Apri issue su GitHub…',
@@ -454,7 +448,6 @@ const STRINGS = {
     fb_submit: 'Registar o meu pedido',
     fb_success: 'Obrigado! O teu pedido foi registado.',
     fb_failed: 'Falha no registo. Tenta novamente mais tarde.',
-    fb_note: 'O teu pedido é registado diretamente. Não precisas de uma conta GitHub.',
     fb_close: 'Fechar',
     fb_toobig: 'Ficheiro maior que 1MB',
     fb_send: 'Abrir issue no GitHub…',
@@ -518,7 +511,6 @@ const STRINGS = {
     fb_submit: 'Zarejestruj moją prośbę',
     fb_success: 'Dziękujemy! Twoje zgłoszenie zostało zarejestrowane.',
     fb_failed: 'Rejestracja nie powiodła się. Spróbuj ponownie później.',
-    fb_note: 'Twoje zgłoszenie jest rejestrowane bezpośrednio. Nie potrzebujesz konta GitHub.',
     fb_close: 'Zamknij',
     fb_toobig: 'Plik większy niż 1MB',
     fb_send: 'Otwórz zgłoszenie na GitHubie…',
@@ -582,7 +574,6 @@ const STRINGS = {
     fb_submit: 'Registrera min förfrågan',
     fb_success: 'Tack! Din förfrågan har registrerats.',
     fb_failed: 'Registreringen misslyckades. Försök igen senare.',
-    fb_note: 'Din förfrågan registreras direkt. Du behöver inget GitHub-konto.',
     fb_close: 'Stäng',
     fb_toobig: 'Filen är större än 1MB',
     fb_send: 'Öppna GitHub-ärende…',
@@ -646,7 +637,6 @@ const STRINGS = {
     fb_submit: 'Registrer min forespørgsel',
     fb_success: 'Tak! Din anmodning er registreret.',
     fb_failed: 'Registreringen mislykkedes. Prøv igen senere.',
-    fb_note: 'Din anmodning registreres direkte. Du behøver ikke en GitHub-konto.',
     fb_close: 'Luk',
     fb_toobig: 'Filen er større end 1MB',
     fb_send: 'Åbn GitHub-issue…',
@@ -710,7 +700,6 @@ const STRINGS = {
     fb_submit: 'Rekisteröi pyyntöni',
     fb_success: 'Kiitos! Pyyntösi on rekisteröity.',
     fb_failed: 'Rekisteröinti epäonnistui. Yritä myöhemmin uudelleen.',
-    fb_note: 'Pyyntösi rekisteröidään suoraan. Et tarvitse GitHub-tiliä.',
     fb_close: 'Sulje',
     fb_toobig: 'Tiedosto yli 1MB',
     fb_send: 'Avaa GitHub-issue…',
@@ -774,7 +763,6 @@ const STRINGS = {
     fb_submit: 'Registreeri minu taotlus',
     fb_success: 'Aitäh! Teie taotlus on registreeritud.',
     fb_failed: 'Registreerimine ebaõnnestus. Proovi hiljem uuesti.',
-    fb_note: 'Teie taotlus registreeritakse otse. GitHubi kontot pole vaja.',
     fb_close: 'Sulge',
     fb_toobig: 'Fail on suurem kui 1MB',
     fb_send: 'Ava GitHubi issue…',
@@ -838,7 +826,6 @@ const STRINGS = {
     fb_submit: 'Регистрирай заявката',
     fb_success: 'Благодарим! Заявката ви е регистрирана.',
     fb_failed: 'Регистрацията не успя. Опитайте отново по-късно.',
-    fb_note: 'Заявката ви се регистрира директно. Не ви трябва GitHub акаунт.',
     fb_close: 'Затвори',
     fb_toobig: 'Файлът е над 1MB',
     fb_send: 'Отвори issue в GitHub…',
@@ -902,7 +889,6 @@ const STRINGS = {
     fb_submit: 'Registriraj moj zahtjev',
     fb_success: 'Hvala! Vaš zahtjev je registriran.',
     fb_failed: 'Registracija nije uspjela. Pokušajte ponovno kasnije.',
-    fb_note: 'Vaš zahtjev se registrira izravno. GitHub račun nije potreban.',
     fb_close: 'Zatvori',
     fb_toobig: 'Datoteka je veća od 1MB',
     fb_send: 'Otvori GitHub issue…',
@@ -966,7 +952,6 @@ const STRINGS = {
     fb_submit: 'Registrovat můj požadavek',
     fb_success: 'Děkujeme! Váš požadavek byl zaregistrován.',
     fb_failed: 'Registrace se nezdařila. Zkuste to prosím později znovu.',
-    fb_note: 'Váš požadavek se registruje přímo. Účet GitHub nepotřebujete.',
     fb_close: 'Zavřít',
     fb_toobig: 'Soubor je větší než 1MB',
     fb_send: 'Otevřít issue na GitHubu…',
@@ -1030,7 +1015,6 @@ const STRINGS = {
     fb_submit: 'Καταχώριση αιτήματος',
     fb_success: 'Ευχαριστούμε! Το αίτημά σας καταχωρίστηκε.',
     fb_failed: 'Η καταχώριση απέτυχε. Δοκιμάστε ξανά αργότερα.',
-    fb_note: 'Το αίτημά σας καταχωρίζεται άμεσα. Δεν χρειάζεστε λογαριασμό GitHub.',
     fb_close: 'Κλείσιμο',
     fb_toobig: 'Το αρχείο ξεπερνά το 1MB',
     fb_send: 'Άνοιγμα issue στο GitHub…',
@@ -1094,7 +1078,6 @@ const STRINGS = {
     fb_submit: 'Kérés regisztrálása',
     fb_success: 'Köszönjük! Kérése rögzítésre került.',
     fb_failed: 'A regisztráció nem sikerült. Próbálja újra később.',
-    fb_note: 'Kérését közvetlenül rögzítjük. Nincs szüksége GitHub-fiókra.',
     fb_close: 'Bezárás',
     fb_toobig: 'A fájl nagyobb 1MB-nál',
     fb_send: 'GitHub issue megnyitása…',
@@ -1158,7 +1141,6 @@ const STRINGS = {
     fb_submit: 'Cláraigh m’iarratas',
     fb_success: 'Go raibh maith agat! Tá d’iarratas cláraithe.',
     fb_failed: 'Theip ar an gclárú. Bain triail eile as níos déanaí.',
-    fb_note: 'Déantar d’iarratas a chlárú go díreach. Níl cuntas GitHub ag teastáil.',
     fb_close: 'Dún',
     fb_toobig: 'Tá an comhad níos mó ná 1MB',
     fb_send: 'Oscail issue ar GitHub…',
@@ -1222,7 +1204,6 @@ const STRINGS = {
     fb_submit: 'Reģistrēt manu pieprasījumu',
     fb_success: 'Paldies! Jūsu pieprasījums ir reģistrēts.',
     fb_failed: 'Reģistrācija neizdevās. Mēģiniet vēlreiz vēlāk.',
-    fb_note: 'Jūsu pieprasījums tiek reģistrēts tieši. GitHub konts nav nepieciešams.',
     fb_close: 'Aizvērt',
     fb_toobig: 'Fails ir lielāks par 1MB',
     fb_send: 'Atvērt GitHub issue…',
@@ -1286,7 +1267,6 @@ const STRINGS = {
     fb_submit: 'Registruoti užklausą',
     fb_success: 'Ačiū! Jūsų prašymas užregistruotas.',
     fb_failed: 'Registracija nepavyko. Bandykite dar kartą vėliau.',
-    fb_note: 'Jūsų prašymas registruojamas tiesiogiai. GitHub paskyros nereikia.',
     fb_close: 'Uždaryti',
     fb_toobig: 'Failas didesnis nei 1MB',
     fb_send: 'Atidaryti GitHub issue…',
@@ -1350,7 +1330,6 @@ const STRINGS = {
     fb_submit: 'Irreġistra t-talba/nexus',
     fb_success: 'Grazzi! It-talba tiegħek ġiet reġistrata.',
     fb_failed: 'Ir-reġistrazzjoni falliet. Erġa pprova aktar tard.',
-    fb_note: 'It-talba tiegħek tiġi reġistrata direttament. M’għandekx bżonn kont GitHub.',
     fb_close: 'Agħlaq',
     fb_toobig: 'Il-fajl hu akbar minn 1MB',
     fb_send: 'Iftaħ issue fuq GitHub…',
@@ -1414,7 +1393,6 @@ const STRINGS = {
     fb_submit: 'Înregistrează cererea',
     fb_success: 'Mulțumim! Cererea ta a fost înregistrată.',
     fb_failed: 'Înregistrarea a eșuat. Încercați din nou mai târziu.',
-    fb_note: 'Cererea ta este înregistrată direct. Nu ai nevoie de un cont GitHub.',
     fb_close: 'Închide',
     fb_toobig: 'Fișierul depășește 1MB',
     fb_send: 'Deschide issue pe GitHub…',
@@ -1478,7 +1456,6 @@ const STRINGS = {
     fb_submit: 'Registrovať požiadavku',
     fb_success: 'Ďakujeme! Vaša požiadavka bola zaregistrovaná.',
     fb_failed: 'Registrácia zlyhala. Skúste to znova neskôr.',
-    fb_note: 'Vaša požiadavka sa registruje priamo. Účet GitHub nepotrebujete.',
     fb_close: 'Zavrieť',
     fb_toobig: 'Súbor je väčší než 1MB',
     fb_send: 'Otvoriť issue na GitHube…',
@@ -1542,7 +1519,6 @@ const STRINGS = {
     fb_submit: 'Registriraj zahtevo',
     fb_success: 'Hvala! Vaša zahteva je bila registrirana.',
     fb_failed: 'Registracija ni uspela. Poskusite znova pozneje.',
-    fb_note: 'Vaša zahteva se registrira neposredno. Računa GitHub ne potrebujete.',
     fb_close: 'Zapri',
     fb_toobig: 'Datoteka je večja od 1MB',
     fb_send: 'Odpri GitHub issue…',
@@ -1560,10 +1536,8 @@ const FB_EXAMPLES = {
       desc: 'Als ik op "Versturen" klik gebeurt er niets. Ik gebruik Chrome op Windows.' },
     { title: 'Pagina "Wat zijn SolidPods" is moeilijk te vinden',
       desc: 'De link in de navigatie en de paginanaam in de URL verschillen. Graag consistente naamgeving.' },
-    { title: 'Feedback zonder GitHub-account',
-      desc: 'Ik wil graag feedback geven maar heb geen GitHub-account. Kan dat ook anoniem?' },
-    { title: 'Vertaalfout in de Duitse versie',
-      desc: 'Op ?lang=de staat bij de knop "Anfrage registrieren" maar de bevestiging blijft in het Nederlands.' },
+    { title: 'Vertaalfout in de {lang} versie',
+      desc: 'Op ?lang={code} staat bij de knop "Anfrage registrieren" maar de bevestiging blijft in het Nederlands.' },
     { title: 'Verzoek: donkere modus',
       desc: 'Graag een donkere weergave voor de site, fijn bij avondgebruik.' },
   ],
@@ -1574,13 +1548,34 @@ const FB_EXAMPLES = {
       desc: 'When I click "Send" nothing happens. I use Chrome on Windows.' },
     { title: 'Page "What are SolidPods" is hard to find',
       desc: 'The navigation link and the page URL use different names. Please make them consistent.' },
-    { title: 'Feedback without a GitHub account',
-      desc: 'I would like to give feedback but I do not have a GitHub account. Can it also be done anonymously?' },
-    { title: 'Translation error in the German version',
-      desc: 'On ?lang=de the button says "Anfrage registrieren" but the confirmation stays in Dutch.' },
+    { title: 'Translation error in the {lang} version',
+      desc: 'On ?lang={code} the button says "Anfrage registrieren" but the confirmation stays in Dutch.' },
     { title: 'Request: dark mode',
       desc: 'Please add a dark theme for the site, nice for evening use.' },
   ],
+}
+
+// Adjectief-vormen van talen, voor plaatsaanduiding {lang} in
+// voorbeeldteksten (bv. "Vertaalfout in de {lang} versie"). Key = taal van
+// de voorbeeldtekst (nl/en), daarbinnen de actieve taalcode. Ontbreekt een
+// vorm, dan valt app.js terug op de native taalnaam uit LANGS.
+const LANG_ADJECTIVES = {
+  nl: {
+    bg: 'Bulgaarse', hr: 'Kroatische', cs: 'Tsjechische', da: 'Deense',
+    nl: 'Nederlandse', en: 'Engelse', et: 'Estse', fi: 'Finse',
+    fr: 'Franse', de: 'Duitse', el: 'Griekse', hu: 'Hongaarse',
+    ga: 'Ierse', it: 'Italiaanse', lv: 'Letse', lt: 'Litouwse',
+    mt: 'Maltese', pl: 'Poolse', pt: 'Portugese', ro: 'Roemeense',
+    sk: 'Slowaakse', sl: 'Sloveense', es: 'Spaanse', sv: 'Zweedse',
+  },
+  en: {
+    bg: 'Bulgarian', hr: 'Croatian', cs: 'Czech', da: 'Danish',
+    nl: 'Dutch', en: 'English', et: 'Estonian', fi: 'Finnish',
+    fr: 'French', de: 'German', el: 'Greek', hu: 'Hungarian',
+    ga: 'Irish', it: 'Italian', lv: 'Latvian', lt: 'Lithuanian',
+    mt: 'Maltese', pl: 'Polish', pt: 'Portuguese', ro: 'Romanian',
+    sk: 'Slovak', sl: 'Slovenian', es: 'Spanish', sv: 'Swedish',
+  },
 }
 
 // Taalkeuze: ?lang= param > localStorage > browsertaal > fallback 'nl'
@@ -1639,22 +1634,33 @@ function initFeedback() {
 
   // Voorbeeldteksten: klik op een voorbeeld vult titel en omschrijving.
   // Ook als suggestielijst (datalist) bij het titelveld.
+  // Plaatsaanduidingen in de teksten: {lang} = naam van de actieve taal
+  // (zoals in de taalkeuzelijst), {code} = taalcode (voor ?lang=...).
   const lang = detectLang()
-  const examples = FB_EXAMPLES[lang] || FB_EXAMPLES.nl
+  // Welke voorbeelduitgave wordt getoond (andere talen vallen terug op nl);
+  // de adjectief-vorm van {lang} volgt diezelfde taal, met fallback op de
+  // native taalnaam uit LANGS als een adjectief ontbreekt.
+  const exampleLang = FB_EXAMPLES[lang] ? lang : 'nl'
+  const examples = FB_EXAMPLES[exampleLang]
+  const adjectives = LANG_ADJECTIVES[exampleLang] || {}
+  const langName = adjectives[lang] || LANGS[lang] || lang
+  const fill = (text) => text.split('{lang}').join(langName).split('{code}').join(lang)
   const examplesBox = document.getElementById('fb-examples')
   if (examplesBox && examples) {
     const label = document.createElement('span')
     label.textContent = STRINGS[lang]?.fb_examples_label || STRINGS.nl.fb_examples_label
     examplesBox.appendChild(label)
     for (const ex of examples) {
+      const title = fill(ex.title)
+      const desc = fill(ex.desc)
       const btn = document.createElement('button')
       btn.type = 'button'
       btn.className = 'fb-example'
-      btn.textContent = ex.title
-      btn.title = ex.desc
+      btn.textContent = title
+      btn.title = desc
       btn.addEventListener('click', () => {
-        document.getElementById('fb-name').value = ex.title
-        document.getElementById('fb-desc').value = ex.desc
+        document.getElementById('fb-name').value = title
+        document.getElementById('fb-desc').value = desc
       })
       examplesBox.appendChild(btn)
     }
@@ -1664,7 +1670,7 @@ function initFeedback() {
   if (datalist && examples) {
     for (const ex of examples) {
       const opt = document.createElement('option')
-      opt.value = ex.title
+      opt.value = fill(ex.title)
       datalist.appendChild(opt)
     }
   }
