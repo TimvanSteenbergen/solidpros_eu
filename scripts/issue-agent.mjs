@@ -50,7 +50,7 @@ function addLabel(label) {
   } catch {}
 }
 
-const HTML_FILES = ['index.html', 'wat-zijn-solidpods.html', 'bedrijven.html', 'personen.html', 'contact.html']
+const HTML_FILES = ['index.html', 'solidpods.html', 'solidpods-for-companies.html', 'solidpods-for-persons.html', 'contact.html']
 
 // Haalt uit titel/body een letterlijke vervanging: Vervang "X" door "Y".
 // Gebruikt de ONbewerkte titel/body (hoofdlettergevoelig!), niet de

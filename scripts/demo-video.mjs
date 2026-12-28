@@ -20,9 +20,9 @@ for (const lang of ['nl', 'en', 'de']) {
   await page.selectOption('#lang-select', lang)
   await page.waitForTimeout(800)
 }
-await page.goto(BASE + 'personen.html?lang=nl')
+await page.goto(BASE + 'solidpods-for-persons.html?lang=nl')
 await page.waitForTimeout(1200)
-await page.goto(BASE + 'bedrijven.html?lang=nl')
+await page.goto(BASE + 'solidpods-for-companies.html?lang=nl')
 await page.waitForTimeout(1200)
 const video = page.video()
 // Volgorde is essentieel: saveAs moet vóór context.close()/browser.close()
