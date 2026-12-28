@@ -262,11 +262,20 @@ async function main() {
     return
   }
 
-  // Demo-video van de site mét fix
+  // Demo-video van de site mét fix — specifiek voor deze wijziging:
+  // de agent geeft de gewijzigde bestanden, de regel en de issue-titel
+  // mee, zodat de demo de daadwerkelijke aanpassing laat zien.
   let videoFile = null
   try {
     execSync('node scripts/demo-video.mjs', {
-      env: { ...process.env, VIDEO_OUT: `demo-issue-${ISSUE_NUMBER}.webm`, PR_NUMBER: ISSUE_NUMBER },
+      env: {
+        ...process.env,
+        VIDEO_OUT: `demo-issue-${ISSUE_NUMBER}.webm`,
+        PR_NUMBER: ISSUE_NUMBER,
+        DEMO_FILES: applied.files.join(','),
+        DEMO_RULE: applied.rule,
+        DEMO_ISSUE_TITLE: issue.title,
+      },
     })
     videoFile = `demo-issue-${ISSUE_NUMBER}.webm`
   } catch (e) {

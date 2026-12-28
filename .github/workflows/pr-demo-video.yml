@@ -15,6 +15,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0 # volledige historie, zodat demo-video.mjs de diff tegen main kan bepalen
+
+      - name: Main-ref ophalen voor de diff
+        run: git fetch origin +main:refs/remotes/origin/main || true
 
       - uses: actions/setup-node@v6
         with:
