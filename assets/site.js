@@ -66,6 +66,7 @@ const STRINGS = {
     fb_shot: 'Screenshot van deze pagina (optioneel)',
     fb_file: 'Document (ODF, max 1MB)',
     fb_submit: 'Registreer mijn verzoek',
+    fb_examples_label: 'Voorbeelden (klik om in te vullen):',
     fb_success: 'Bedankt! Je verzoek is geregistreerd.',
     fb_failed: 'Registreren mislukt. Probeer het later opnieuw.',
     fb_note: 'Je verzoek wordt direct geregistreerd. Je hebt geen GitHub-account nodig.',
@@ -130,6 +131,7 @@ const STRINGS = {
     fb_shot: 'Screenshot of this page (optional)',
     fb_file: 'Document (ODF, max 1MB)',
     fb_submit: 'Register my request',
+    fb_examples_label: 'Examples (click to fill in):',
     fb_success: 'Thank you! Your request has been registered.',
     fb_failed: 'Registration failed. Please try again later.',
     fb_note: 'Your request is registered directly. You do not need a GitHub account.',
@@ -1547,6 +1549,40 @@ const STRINGS = {
   },
 }
 
+// Voorbeeldteksten voor het feedbackformulier (issue: voorbeelden op het
+// formulier). Klik op een voorbeeld vult titel en omschrijving in.
+// Alleen nl en en zijn vertaald; andere talen vallen terug op nl.
+const FB_EXAMPLES = {
+  nl: [
+    { title: 'Typfout op de homepagina',
+      desc: 'In de zin "Bedrijven bewaren daardoor minder klantgegevens" staat een spatie te veel na "daardoor".' },
+    { title: 'Contactformulier werkt niet',
+      desc: 'Als ik op "Versturen" klik gebeurt er niets. Ik gebruik Chrome op Windows.' },
+    { title: 'Pagina "Wat zijn SolidPods" is moeilijk te vinden',
+      desc: 'De link in de navigatie en de paginanaam in de URL verschillen. Graag consistente naamgeving.' },
+    { title: 'Feedback zonder GitHub-account',
+      desc: 'Ik wil graag feedback geven maar heb geen GitHub-account. Kan dat ook anoniem?' },
+    { title: 'Vertaalfout in de Duitse versie',
+      desc: 'Op ?lang=de staat bij de knop "Anfrage registrieren" maar de bevestiging blijft in het Nederlands.' },
+    { title: 'Verzoek: donkere modus',
+      desc: 'Graag een donkere weergave voor de site, fijn bij avondgebruik.' },
+  ],
+  en: [
+    { title: 'Typo on the homepage',
+      desc: 'In the hero sentence there is a double space after the word "pod".' },
+    { title: 'Contact form does not work',
+      desc: 'When I click "Send" nothing happens. I use Chrome on Windows.' },
+    { title: 'Page "What are SolidPods" is hard to find',
+      desc: 'The navigation link and the page URL use different names. Please make them consistent.' },
+    { title: 'Feedback without a GitHub account',
+      desc: 'I would like to give feedback but I do not have a GitHub account. Can it also be done anonymously?' },
+    { title: 'Translation error in the German version',
+      desc: 'On ?lang=de the button says "Anfrage registrieren" but the confirmation stays in Dutch.' },
+    { title: 'Request: dark mode',
+      desc: 'Please add a dark theme for the site, nice for evening use.' },
+  ],
+}
+
 // Taalkeuze: ?lang= param > localStorage > browsertaal > fallback 'nl'
 
 function detectLang() {
@@ -1600,6 +1636,38 @@ function initFeedback() {
   tab.addEventListener('click', () => { sidebar.hidden = false })
   close.addEventListener('click', () => { sidebar.hidden = true })
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sidebar.hidden = true })
+
+  // Voorbeeldteksten: klik op een voorbeeld vult titel en omschrijving.
+  // Ook als suggestielijst (datalist) bij het titelveld.
+  const lang = detectLang()
+  const examples = FB_EXAMPLES[lang] || FB_EXAMPLES.nl
+  const examplesBox = document.getElementById('fb-examples')
+  if (examplesBox && examples) {
+    const label = document.createElement('span')
+    label.textContent = STRINGS[lang]?.fb_examples_label || STRINGS.nl.fb_examples_label
+    examplesBox.appendChild(label)
+    for (const ex of examples) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'fb-example'
+      btn.textContent = ex.title
+      btn.title = ex.desc
+      btn.addEventListener('click', () => {
+        document.getElementById('fb-name').value = ex.title
+        document.getElementById('fb-desc').value = ex.desc
+      })
+      examplesBox.appendChild(btn)
+    }
+    examplesBox.hidden = false
+  }
+  const datalist = document.getElementById('fb-title-examples')
+  if (datalist && examples) {
+    for (const ex of examples) {
+      const opt = document.createElement('option')
+      opt.value = ex.title
+      datalist.appendChild(opt)
+    }
+  }
 
   const MAX = 1024 * 1024 // 1MB
   form.addEventListener('submit', async (e) => {
