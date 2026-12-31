@@ -247,3 +247,10 @@ h2 { color: var(--navy); }
   border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--navy);
 }
 .fb-example:hover { background: var(--line); }
+
+/* Screenshot-knop en preview in het feedbackformulier */
+.fb-shot-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.fb-shot-preview {
+  max-width: 100%; max-height: 220px; border: 1px solid var(--line);
+  border-radius: 8px; object-fit: contain; background: #fff;
+}

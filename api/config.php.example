@@ -17,8 +17,13 @@
 // Token aanmaken: GitHub → Settings → Developer settings → Personal access
 // tokens → Fine-grained tokens → Generate new token:
 //   - Repository access: Only select repositories → solidpros_eu
-//   - Permissions → Issues: Read and write (verder niets)
+//   - Permissions → Issues: Read and write   (issue aanmaken + bijwerken)
+//   - Permissions → Contents: Read and write (bijlagen uploaden naar de
+//     branch feedback-bijlagen + die branch aanmaken)
 //   - Zet een vervaldatum en roteer het token af en toe.
+//
+// Zonder Contents-rechten werkt het versturen van feedback zonder bijlagen
+// nog steeds; het uploaden van screenshots/documenten faalt dan (gelogd).
 return [
     'token' => 'JOUW_FINE_GRAINED_TOKEN_HIER',
     'repo'  => 'TimvanSteenbergen/solidpros_eu',
