@@ -33,4 +33,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
+          AGENT_API_KEY: ${{ secrets.AGENT_API_KEY }} # activeert de LLM-fallback in issue-agent.mjs
         run: node scripts/issue-agent.mjs

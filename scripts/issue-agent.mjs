@@ -208,13 +208,17 @@ async function tryLlm() {
   if (!process.env.AGENT_API_KEY) return null
   try {
     const files = execSync(`git ls-files '*.html' '*.css' '*.js'`, { encoding: 'utf8' }).trim().split('\n')
-    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nBeschikbare bestanden: ${files.join(', ')}\nGeef ALLE te wijzigen bestanden terug als unified diff.`
+    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nBeschikbare bestanden: ${files.join(', ')}\nGeef ALLE te wijzigen bestanden terug als unified diff.\nBelangrijk: assets/site.js is een GEGENEREERD bestand (de bundel van assets/i18n.js + assets/app.js, zonder import/export). Wijzig je i18n.js of app.js, neem dan ook de overeenkomstige wijzigingen in site.js op in je diff, anders is de fix niet zichtbaar op de site.`
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': process.env.AGENT_API_KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }),
     })
     const data = await res.json()
+    if (!res.ok) {
+      log(`LLM API-fout ${res.status}: ${JSON.stringify(data).slice(0, 300)}`)
+      return null
+    }
     const diff = data.content?.[0]?.text || ''
     if (!diff.includes('diff --git')) return null
     writeFileSync('/tmp/llm.patch', diff)
