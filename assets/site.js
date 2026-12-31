@@ -65,6 +65,9 @@ const STRINGS = {
     fb_desc: 'Beschrijving',
     fb_shot: 'Screenshot van deze pagina (optioneel)',
     fb_file: 'Document (ODF, max 1MB)',
+    fb_shot_make: 'Maak screenshot van deze pagina',
+    fb_shot_clear: 'Verwijder screenshot',
+    fb_shot_error: 'Screenshot maken mislukt. Probeer het opnieuw.',
     fb_submit: 'Registreer mijn verzoek',
     fb_examples_label: 'Voorbeelden (klik om in te vullen):',
     fb_success: 'Bedankt! Je verzoek is geregistreerd.',
@@ -129,6 +132,9 @@ const STRINGS = {
     fb_desc: 'Description',
     fb_shot: 'Screenshot of this page (optional)',
     fb_file: 'Document (ODF, max 1MB)',
+    fb_shot_make: 'Take a screenshot of this page',
+    fb_shot_clear: 'Remove screenshot',
+    fb_shot_error: 'Taking the screenshot failed. Please try again.',
     fb_submit: 'Register my request',
     fb_examples_label: 'Examples (click to fill in):',
     fb_success: 'Thank you! Your request has been registered.',
@@ -1676,13 +1682,64 @@ function initFeedback() {
   }
 
   const MAX = 1024 * 1024 // 1MB
+
+  // Screenshot van deze pagina: html2canvas rendert de pagina naar een
+  // afbeelding die als bijlage met het verzoek meegaat naar de issue.
+  const shotMake = document.getElementById('fb-shot-make')
+  const shotClear = document.getElementById('fb-shot-clear')
+  const shotPreview = document.getElementById('fb-shot-preview')
+  let shotBlob = null
+  const clearShot = () => {
+    shotBlob = null
+    if (shotPreview) {
+      shotPreview.hidden = true
+      shotPreview.removeAttribute('src')
+    }
+    if (shotClear) shotClear.hidden = true
+  }
+  if (shotMake) {
+    shotMake.addEventListener('click', async () => {
+      err.hidden = true
+      if (typeof html2canvas !== 'function') {
+        err.textContent = STRINGS[detectLang()]?.fb_shot_error || STRINGS.nl.fb_shot_error
+        err.hidden = false
+        return
+      }
+      shotMake.disabled = true
+      // Verberg de sidebar tijdens de opname, zodat die niet op de
+      // screenshot zelf staat.
+      sidebar.hidden = true
+      try {
+        const canvas = await html2canvas(document.body, { logging: false, scale: 1 })
+        // JPEG houdt de bestandsgrootte binnen de 1MB-limiet.
+        shotBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85))
+        if (!shotBlob) throw new Error('geen beeld')
+        if (shotBlob.size > MAX) {
+          err.textContent = STRINGS[detectLang()]?.fb_toobig || STRINGS.nl.fb_toobig
+          err.hidden = false
+          shotBlob = null
+          return
+        }
+        shotPreview.src = URL.createObjectURL(shotBlob)
+        shotPreview.hidden = false
+        shotClear.hidden = false
+      } catch {
+        err.textContent = STRINGS[detectLang()]?.fb_shot_error || STRINGS.nl.fb_shot_error
+        err.hidden = false
+      } finally {
+        shotMake.disabled = false
+        sidebar.hidden = false
+      }
+    })
+  }
+  if (shotClear) shotClear.addEventListener('click', clearShot)
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     err.hidden = true
     if (ok) ok.hidden = true
-    const shot = document.getElementById('fb-shot').files[0]
     const doc = document.getElementById('fb-file').files[0]
-    if ((shot && shot.size > MAX) || (doc && doc.size > MAX)) {
+    if ((shotBlob && shotBlob.size > MAX) || (doc && doc.size > MAX)) {
       err.textContent = STRINGS[detectLang()]?.fb_toobig || STRINGS.nl.fb_toobig
       err.hidden = false
       return
@@ -1691,7 +1748,6 @@ function initFeedback() {
     const desc = document.getElementById('fb-desc').value.trim()
     const lang = detectLang()
     const body = `${desc}\n\n--\nPage: ${location.pathname}?lang=${lang}` +
-      (shot ? `\nScreenshot: ${shot.name} (${(shot.size / 1024).toFixed(0)} KB)` : '') +
       (doc ? `\nDocument: ${doc.name} (${(doc.size / 1024).toFixed(0)} KB)` : '') +
       `\nStatus: Todo`
     // Honeypot: onzichtbaar veld dat alleen spam-bots invullen.
@@ -1699,16 +1755,20 @@ function initFeedback() {
     const btn = form.querySelector('button[type="submit"]')
     btn.disabled = true
     try {
-      // Geen GitHub-login meer nodig: het endpoint op de eigen server
-      // maakt de issue aan met een server-side token (api/feedback.php).
-      const res = await fetch('api/feedback.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, body, website }),
-      })
+      // Multipart POST: titel, body en eventuele bijlagen (screenshot +
+      // document). De server uploadt de bijlagen naar de repo en zet de
+      // links in de issue — geen GitHub-login nodig voor de bezoeker.
+      const fd = new FormData()
+      fd.append('title', title)
+      fd.append('body', body)
+      fd.append('website', website)
+      if (shotBlob) fd.append('screenshot', shotBlob, 'screenshot.jpg')
+      if (doc) fd.append('document', doc, doc.name)
+      const res = await fetch('api/feedback.php', { method: 'POST', body: fd })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`)
       form.reset()
+      clearShot()
       if (ok) ok.hidden = false
     } catch {
       err.textContent = STRINGS[detectLang()]?.fb_failed || STRINGS.nl.fb_failed
