@@ -208,11 +208,11 @@ async function tryLlm() {
   if (!process.env.AGENT_API_KEY) return null
   try {
     const files = execSync(`git ls-files '*.html' '*.css' '*.js'`, { encoding: 'utf8' }).trim().split('\n')
-    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nBeschikbare bestanden: ${files.join(', ')}\nGeef ALLE te wijzigen bestanden terug als unified diff.\nBelangrijk: assets/site.js is een GEGENEREERD bestand (de bundel van assets/i18n.js + assets/app.js, zonder import/export). Wijzig je i18n.js of app.js, neem dan ook de overeenkomstige wijzigingen in site.js op in je diff, anders is de fix niet zichtbaar op de site.`
+    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nBeschikbare bestanden: ${files.join(', ')}\nGeef ALLE te wijzigen bestanden terug als unified diff.\nBelangrijk: de root-.html-bestanden en assets/site.js zijn GEGENEREERD. Bewerk NOOIT die bestanden zelf, maar alleen de bronnen: src/pages/*.html, snippets/*.html, assets/i18n.js en assets/app.js. Na jouw patch draait de build (node scripts/build-site.mjs) automatisch, die de gegenereerde bestanden bijwerkt.`
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': process.env.AGENT_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: process.env.AGENT_MODEL || 'claude-sonnet-5-5', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }),
     })
     const data = await res.json()
     if (!res.ok) {
@@ -223,6 +223,14 @@ async function tryLlm() {
     if (!diff.includes('diff --git')) return null
     writeFileSync('/tmp/llm.patch', diff)
     execSync('git apply /tmp/llm.patch')
+    // Genereer afgeleide bestanden opnieuw (assets/site.js + root-.html),
+    // zodat de fix ook in de deploybare bestanden terechtkomt.
+    try {
+      execSync('node scripts/build-site.mjs', { stdio: 'pipe' })
+      log('build-site.mjs gedraaid na LLM-patch')
+    } catch (e) {
+      log(`build na LLM-patch mislukt: ${e.message}`)
+    }
     const changed = execSync('git diff --name-only', { encoding: 'utf8' }).trim().split('\n').filter(Boolean)
     log(`LLM-patch toegepast op: ${changed.join(', ')}`)
     return { rule: 'llm', files: changed }
