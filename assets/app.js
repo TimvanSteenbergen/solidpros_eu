@@ -78,27 +78,6 @@ function initFeedback() {
   const adjectives = LANG_ADJECTIVES[exampleLang] || {}
   const langName = adjectives[lang] || LANGS[lang] || lang
   const fill = (text) => text.split('{lang}').join(langName).split('{code}').join(lang)
-  const examplesBox = document.getElementById('fb-examples')
-  if (examplesBox && examples) {
-    const label = document.createElement('span')
-    label.textContent = STRINGS[lang]?.fb_examples_label || STRINGS.nl.fb_examples_label
-    examplesBox.appendChild(label)
-    for (const ex of examples) {
-      const title = fill(ex.title)
-      const desc = fill(ex.desc)
-      const btn = document.createElement('button')
-      btn.type = 'button'
-      btn.className = 'fb-example'
-      btn.textContent = title
-      btn.title = desc
-      btn.addEventListener('click', () => {
-        document.getElementById('fb-name').value = title
-        document.getElementById('fb-desc').value = desc
-      })
-      examplesBox.appendChild(btn)
-    }
-    examplesBox.hidden = false
-  }
   const datalist = document.getElementById('fb-title-examples')
   if (datalist && examples) {
     for (const ex of examples) {
