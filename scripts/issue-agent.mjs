@@ -203,6 +203,37 @@ function applyRules() {
   return null
 }
 
+// Roept het LLM aan; geeft de antwoordtekst terug of null bij een API-fout.
+async function callLlm(prompt, model) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': process.env.AGENT_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }),
+  })
+  const data = await res.json()
+  if (!res.ok) {
+    log(`LLM API-fout ${res.status}: ${JSON.stringify(data).slice(0, 300)}`)
+    return null
+  }
+  return (data.content || []).map((c) => c.text || '').join('\n')
+}
+
+// Haalt een unified diff uit een LLM-antwoord. Het model verpakt de diff
+// wisselend: in een codeblok (soms met inhoud op dezelfde regel als de
+// fence), met of zonder 'diff --git'-headers, soms met toelichting eromheen.
+function extractDiff(text) {
+  const looksLikeDiff = (s) => s.includes('@@') && (s.includes('diff --git') || /^--- /m.test(s))
+  const blocks = [...text.matchAll(/```(?:diff)?[^\S\n]*\n?([\s\S]*?)```/g)].map((m) => m[1])
+  const fromBlock = blocks.find(looksLikeDiff)
+  if (fromBlock) return fromBlock
+  const startIdx = text.search(/^(diff --git |--- )/m)
+  if (startIdx >= 0) {
+    const cand = text.slice(startIdx).replace(/```[\s\S]*$/, '')
+    if (looksLikeDiff(cand)) return cand
+  }
+  return null
+}
+
 // Optionele LLM-fallback voor issues zonder regel (vereist AGENT_API_KEY secret)
 async function tryLlm() {
   if (!process.env.AGENT_API_KEY) {
@@ -230,29 +261,54 @@ async function tryLlm() {
         i18nLines.slice(fbIdx).join('\n')
     )
     const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nHier zijn de werkelijke inhoud van de bronbestanden:\n\n${parts.join('\n\n')}\n\nGeef ALLE te wijzigen bestanden terug als unified diff met paden relatief aan de repo-root (bv. a/snippets/feedback.html en b/snippets/feedback.html).\nBelangrijk: de root-.html-bestanden en assets/site.js zijn GEGENEREERD. Bewerk NOOIT die bestanden zelf, maar alleen bovenstaande bronnen. Na jouw patch draait de build (node scripts/build-site.mjs) automatisch, die de gegenereerde bestanden bijwerkt.\nGeef ALLEEN de unified diff terug, zonder toelichting ervoor of erna.`
+    const fullPrompt =
+      prompt +
+      '\n\nFormaatvoorbeeld van een geldige diff (elke header en elke @@-hunk op een EIGEN regel):\n' +
+      'diff --git a/snippets/feedback.html b/snippets/feedback.html\n' +
+      '--- a/snippets/feedback.html\n' +
+      '+++ b/snippets/feedback.html\n' +
+      '@@ -12,7 +12,6 @@\n' +
+      ' contextregel\n' +
+      '-verwijderde regel\n' +
+      '+nieuwe regel\n' +
+      ' contextregel'
     log(`LLM-aanroep met model ${model}`)
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': process.env.AGENT_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }),
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      log(`LLM API-fout ${res.status}: ${JSON.stringify(data).slice(0, 300)}`)
+    const text = await callLlm(fullPrompt, model)
+    if (text == null) return null
+    log(`LLM-antwoord ontvangen: ${text.length} tekens`)
+    let diff = extractDiff(text)
+    if (!diff) {
+      log(`LLM-antwoord zonder bruikbare diff. Begin: ${text.slice(0, 400).replace(/\s+/g, ' ')}`)
       return null
     }
-    let diff = (data.content || []).map((c) => c.text || '').join('\n')
-    log(`LLM-antwoord ontvangen: ${diff.length} tekens`)
-    // Staat de diff in een codeblok? Pak die er dan uit.
-    const blocks = [...diff.matchAll(/```(?:diff)?\n([\s\S]*?)```/g)].map((m) => m[1])
-    const blockWithDiff = blocks.find((b) => b.includes('diff --git'))
-    if (blockWithDiff) diff = blockWithDiff
-    if (!diff.includes('diff --git')) {
-      log(`LLM-antwoord zonder unified diff. Begin van het antwoord: ${diff.slice(0, 400).replace(/\s+/g, ' ')}`)
-      return null
+    // Toepassen; bij een mislukte git apply één reparatiepoging waarin de
+    // foutmelding teruggaat naar het model voor een gecorrigeerde diff.
+    let applied = false
+    for (let attempt = 1; attempt <= 2 && !applied; attempt++) {
+      writeFileSync('/tmp/llm.patch', diff)
+      try {
+        execSync('git apply --whitespace=fix -C1 /tmp/llm.patch', { stdio: 'pipe' })
+        applied = true
+      } catch (e) {
+        const errMsg = String(e.stderr || e.message || e)
+        log(`git apply poging ${attempt} mislukt: ${errMsg.slice(0, 300)}`)
+        if (attempt === 2) break
+        const repair = await callLlm(
+          'Mijn git apply faalde op jouw diff.\nFoutmelding:\n' + errMsg.slice(0, 1500) +
+            '\nJouw diff:\n' + diff +
+            '\nGeef een gecorrigeerde unified diff terug: elke header (diff --git, ---, +++) en elke @@-hunk op een EIGEN regel. Geef ALLEEN de diff.',
+          model
+        )
+        if (!repair) break
+        const fixed = extractDiff(repair)
+        if (!fixed) {
+          log('reparatie-antwoord zonder bruikbare diff')
+          break
+        }
+        diff = fixed
+      }
     }
-    writeFileSync('/tmp/llm.patch', diff)
-    execSync('git apply --whitespace=fix -C1 /tmp/llm.patch')
+    if (!applied) return null
     // Genereer afgeleide bestanden opnieuw (assets/site.js + root-.html),
     // zodat de fix ook in de deploybare bestanden terechtkomt.
     try {
