@@ -211,8 +211,25 @@ async function tryLlm() {
   }
   const model = process.env.AGENT_MODEL || 'claude-sonnet-5-5'
   try {
-    const files = execSync(`git ls-files '*.html' '*.css' '*.js'`, { encoding: 'utf8' }).trim().split('\n')
-    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nBeschikbare bestanden: ${files.join(', ')}\nGeef ALLE te wijzigen bestanden terug als unified diff.\nBelangrijk: de root-.html-bestanden en assets/site.js zijn GEGENEREERD. Bewerk NOOIT die bestanden zelf, maar alleen de bronnen: src/pages/*.html, snippets/*.html, assets/i18n.js en assets/app.js. Na jouw patch draait de build (node scripts/build-site.mjs) automatisch, die de gegenereerde bestanden bijwerkt.\\nGeef ALLEEN de unified diff terug, zonder toelichting ervoor of erna.`
+    // Bronbestanden mét inhoud meegeven: zonder inhoud kan het model geen
+    // betrouwbare diff maken (het weigerde dat eerder terecht).
+    const sourceFiles = execSync(
+      `git ls-files 'snippets/*.html' 'src/pages/*.html' 'assets/app.js' 'assets/style.css'`,
+      { encoding: 'utf8' }
+    ).trim().split('\n')
+    const parts = sourceFiles.map((f) => `=== ${f} ===\n${readFileSync(f, 'utf8')}`)
+    // i18n.js is ~168KB (24 taalblokken); geef LANGS + het nl-blok + de staart
+    // (FB_EXAMPLES, LANG_ADJECTIVES) mee en vermeld de repetitie expliciet.
+    const i18nLines = readFileSync('assets/i18n.js', 'utf8').split('\n')
+    const enIdx = i18nLines.findIndex((l) => l.startsWith('  en: {'))
+    const fbIdx = i18nLines.findIndex((l) => l.startsWith('export const FB_EXAMPLES'))
+    parts.push(
+      '=== assets/i18n.js (gedeeltelijk) ===\n' +
+        i18nLines.slice(0, enIdx).join('\n') +
+        '\n// ... [STRINGS herhaalt hierna dezelfde sleutels voor 24 talen: en, de, fr, es, it, pt, pl, sv, da, fi, et, bg, hr, cs, el, hu, ga, lv, lt, mt, ro, sk, sl. Tekstwijzigingen doorvoeren in ALLE taalblokken.] ...\n\n' +
+        i18nLines.slice(fbIdx).join('\n')
+    )
+    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nHier zijn de werkelijke inhoud van de bronbestanden:\n\n${parts.join('\n\n')}\n\nGeef ALLE te wijzigen bestanden terug als unified diff met paden relatief aan de repo-root (bv. a/snippets/feedback.html en b/snippets/feedback.html).\nBelangrijk: de root-.html-bestanden en assets/site.js zijn GEGENEREERD. Bewerk NOOIT die bestanden zelf, maar alleen bovenstaande bronnen. Na jouw patch draait de build (node scripts/build-site.mjs) automatisch, die de gegenereerde bestanden bijwerkt.\nGeef ALLEEN de unified diff terug, zonder toelichting ervoor of erna.`
     log(`LLM-aanroep met model ${model}`)
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -235,7 +252,7 @@ async function tryLlm() {
       return null
     }
     writeFileSync('/tmp/llm.patch', diff)
-    execSync('git apply /tmp/llm.patch')
+    execSync('git apply --whitespace=fix -C1 /tmp/llm.patch')
     // Genereer afgeleide bestanden opnieuw (assets/site.js + root-.html),
     // zodat de fix ook in de deploybare bestanden terechtkomt.
     try {
