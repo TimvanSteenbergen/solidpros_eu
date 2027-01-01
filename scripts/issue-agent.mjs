@@ -205,22 +205,35 @@ function applyRules() {
 
 // Optionele LLM-fallback voor issues zonder regel (vereist AGENT_API_KEY secret)
 async function tryLlm() {
-  if (!process.env.AGENT_API_KEY) return null
+  if (!process.env.AGENT_API_KEY) {
+    log('LLM-fallback overgeslagen: AGENT_API_KEY ontbreekt')
+    return null
+  }
+  const model = process.env.AGENT_MODEL || 'claude-sonnet-5-5'
   try {
     const files = execSync(`git ls-files '*.html' '*.css' '*.js'`, { encoding: 'utf8' }).trim().split('\n')
-    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nBeschikbare bestanden: ${files.join(', ')}\nGeef ALLE te wijzigen bestanden terug als unified diff.\nBelangrijk: de root-.html-bestanden en assets/site.js zijn GEGENEREERD. Bewerk NOOIT die bestanden zelf, maar alleen de bronnen: src/pages/*.html, snippets/*.html, assets/i18n.js en assets/app.js. Na jouw patch draait de build (node scripts/build-site.mjs) automatisch, die de gegenereerde bestanden bijwerkt.`
+    const prompt = `Je bent een code-agent. Los dit GitHub issue op in deze repo.\nIssue titel: ${issue.title}\nIssue body:\n${BODY_RAW}\nBeschikbare bestanden: ${files.join(', ')}\nGeef ALLE te wijzigen bestanden terug als unified diff.\nBelangrijk: de root-.html-bestanden en assets/site.js zijn GEGENEREERD. Bewerk NOOIT die bestanden zelf, maar alleen de bronnen: src/pages/*.html, snippets/*.html, assets/i18n.js en assets/app.js. Na jouw patch draait de build (node scripts/build-site.mjs) automatisch, die de gegenereerde bestanden bijwerkt.\\nGeef ALLEEN de unified diff terug, zonder toelichting ervoor of erna.`
+    log(`LLM-aanroep met model ${model}`)
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': process.env.AGENT_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: process.env.AGENT_MODEL || 'claude-sonnet-5-5', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }),
     })
     const data = await res.json()
     if (!res.ok) {
       log(`LLM API-fout ${res.status}: ${JSON.stringify(data).slice(0, 300)}`)
       return null
     }
-    const diff = data.content?.[0]?.text || ''
-    if (!diff.includes('diff --git')) return null
+    let diff = (data.content || []).map((c) => c.text || '').join('\n')
+    log(`LLM-antwoord ontvangen: ${diff.length} tekens`)
+    // Staat de diff in een codeblok? Pak die er dan uit.
+    const blocks = [...diff.matchAll(/```(?:diff)?\n([\s\S]*?)```/g)].map((m) => m[1])
+    const blockWithDiff = blocks.find((b) => b.includes('diff --git'))
+    if (blockWithDiff) diff = blockWithDiff
+    if (!diff.includes('diff --git')) {
+      log(`LLM-antwoord zonder unified diff. Begin van het antwoord: ${diff.slice(0, 400).replace(/\s+/g, ' ')}`)
+      return null
+    }
     writeFileSync('/tmp/llm.patch', diff)
     execSync('git apply /tmp/llm.patch')
     // Genereer afgeleide bestanden opnieuw (assets/site.js + root-.html),
