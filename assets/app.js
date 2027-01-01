@@ -18,6 +18,15 @@ export function applyLang(lang) {
     const value = STRINGS[lang]?.[key] ?? STRINGS.nl[key]
     if (value != null) el.textContent = value
   })
+  // Icon-knoppen: de vertaalde tekst als tooltip én accessibles naam.
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title')
+    const value = STRINGS[lang]?.[key] ?? STRINGS.nl[key]
+    if (value != null) {
+      el.title = value
+      el.setAttribute('aria-label', value)
+    }
+  })
   const sel = document.getElementById('lang-select')
   if (sel) sel.value = lang
   localStorage.setItem('lang', lang)
@@ -95,11 +104,23 @@ function initFeedback() {
   const shotClear = document.getElementById('fb-shot-clear')
   const shotPreview = document.getElementById('fb-shot-preview')
   let shotBlob = null
+  // De wis-knop positioneert op de wrap; die moet even breed zijn als de
+  // gerenderde afbeelding (die door max-height smaller kan zijn dan de wrap).
+  if (shotPreview) {
+    shotPreview.addEventListener('load', () => {
+      requestAnimationFrame(() => {
+        const wrap = shotPreview.closest('.fb-shot-preview-wrap')
+        if (wrap) wrap.style.width = `${shotPreview.getBoundingClientRect().width}px`
+      })
+    })
+  }
   const clearShot = () => {
     shotBlob = null
     if (shotPreview) {
       shotPreview.hidden = true
       shotPreview.removeAttribute('src')
+      const wrap = shotPreview.closest('.fb-shot-preview-wrap')
+      if (wrap) wrap.style.width = ''
     }
     if (shotClear) shotClear.hidden = true
   }
