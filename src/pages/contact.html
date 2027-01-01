@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="con_title"></title>
+  <meta name="description" content="Neem contact op met SolidPods via solidpods.eu." />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+<!--#include file="snippets/header.html" -->
+
+  <main>
+    <div class="container section narrow">
+      <h1 data-i18n="con_title"></h1>
+      <p class="lead" data-i18n="con_lead"></p>
+      <form class="contact-form" id="contact-form">
+        <label>
+          <span data-i18n="con_subject"></span>
+          <select id="contact-onderwerp" name="onderwerp">
+            <option data-i18n="con_opt1"></option>
+            <option data-i18n="con_opt2"></option>
+            <option data-i18n="con_opt3"></option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="con_message"></span>
+          <textarea id="contact-bericht" name="bericht" rows="6" required></textarea>
+        </label>
+        <button class="button primary" type="submit" data-i18n="con_send"></button>
+      </form>
+      <p class="muted" data-i18n="con_orMail"></p>
+    </div>
+  </main>
+
+<!--#include file="snippets/feedback.html" -->
+
+
+<!--#include file="snippets/footer.html" -->
+</body>
+</html>

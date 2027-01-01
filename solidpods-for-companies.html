@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- GEGENEREERD bestand: bewerk src/pages/ en snippets/, draai daarna node scripts/build-site.mjs -->
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
@@ -18,7 +19,7 @@
       <div class="header-right">
         <nav class="site-nav" aria-label="Hoofdmenu">
         <a href="solidpods.html" data-i18n="nav_what"></a>
-        <a href="solidpods-for-companies.html" data-i18n="nav_business" class="active"></a>
+        <a href="solidpods-for-companies.html" data-i18n="nav_business"></a>
         <a href="solidpods-for-persons.html" data-i18n="nav_personal"></a>
         <a href="contact.html" data-i18n="nav_contact"></a>
         </nav>
@@ -57,13 +58,21 @@
       <button id="feedback-close" type="button" data-i18n="fb_close"></button>
     </div>
     <form id="feedback-form">
-      <label><span data-i18n="fb_name"></span><input id="fb-name" required /></label>
+      <label><span data-i18n="fb_name"></span><input id="fb-name" list="fb-title-examples" required /></label>
+      <datalist id="fb-title-examples"></datalist>
       <label><span data-i18n="fb_desc"></span><textarea id="fb-desc" rows="4" required></textarea></label>
-      <label><span data-i18n="fb_shot"></span><input id="fb-shot" type="file" accept="image/*" /></label>
+      <div id="fb-examples" class="fb-examples" hidden></div>
+      <label><span data-i18n="fb_shot"></span></label>
+      <div class="fb-shot-row">
+        <button type="button" id="fb-shot-make" class="button" data-i18n="fb_shot_make"></button>
+        <button type="button" id="fb-shot-clear" class="button" data-i18n="fb_shot_clear" hidden></button>
+      </div>
+      <img id="fb-shot-preview" class="fb-shot-preview" alt="" hidden />
       <label><span data-i18n="fb_file"></span><input id="fb-file" type="file" accept=".odt,.ods,.odp,.odg,.odf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" /></label>
+      <label style="position:absolute;left:-9999px" aria-hidden="true">Website<input id="fb-website" type="text" tabindex="-1" autocomplete="off" /></label>
       <p id="fb-error" class="error" hidden></p>
+      <p id="fb-success" class="fb-success" data-i18n="fb_success" hidden></p>
       <button class="button primary" type="submit" data-i18n="fb_submit"></button>
-      <p class="muted" data-i18n="fb_note"></p>
     </form>
   </aside>
 
@@ -79,6 +88,7 @@
       </nav>
     </div>
     <script>document.getElementById('year').textContent = new Date().getFullYear()</script>
+    <script src="assets/html2canvas.min.js" defer></script>
     <script src="assets/site.js" defer></script>
   </footer>
 </body>

@@ -1625,6 +1625,18 @@ function initLangSelector() {
 
 initLangSelector()
 
+// ---- Actieve navigatie-link ----
+// De header is een gedeeld snippet (snippets/header.html); de actieve link
+// wordt hier op basis van de huidige pagina gemarkeerd in plaats van per
+// pagina hardcoded in de html.
+function initActiveNav() {
+  const page = location.pathname.split('/').pop() || 'index.html'
+  document.querySelectorAll('.site-nav a').forEach((a) => {
+    if (a.getAttribute('href') === page) a.classList.add('active')
+  })
+}
+initActiveNav()
+
 // ---- Feedback-widget (issue #4) ----
 function initFeedback() {
   const tab = document.getElementById('feedback-tab')
