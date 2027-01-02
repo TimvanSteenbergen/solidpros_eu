@@ -67,6 +67,8 @@ const STRINGS = {
     fb_file: 'Document (ODF, max 1MB)',
     fb_shot_make: 'Maak screenshot van deze pagina',
     fb_shot_clear: 'Verwijder screenshot',
+    fb_upload: 'Document uploaden',
+    fb_file_clear: 'Verwijder document',
     fb_shot_error: 'Screenshot maken mislukt. Probeer het opnieuw.',
     fb_submit: 'Registreer mijn verzoek',
     fb_examples_label: 'Voorbeelden (klik om in te vullen):',
@@ -134,6 +136,8 @@ const STRINGS = {
     fb_file: 'Document (ODF, max 1MB)',
     fb_shot_make: 'Take a screenshot of this page',
     fb_shot_clear: 'Remove screenshot',
+    fb_upload: 'Upload a document',
+    fb_file_clear: 'Remove document',
     fb_shot_error: 'Taking the screenshot failed. Please try again.',
     fb_submit: 'Register my request',
     fb_examples_label: 'Examples (click to fill in):',
@@ -1746,6 +1750,29 @@ function initFeedback() {
   }
   if (shotClear) shotClear.addEventListener('click', clearShot)
 
+  // Document upload (issue #29): verborgen input + eigen knop met icoon;
+  // bij een gekozen bestand verschijnen de bestandsnaam en een wis-knop.
+  const fileInput = document.getElementById('fb-file')
+  const filePick = document.getElementById('fb-file-pick')
+  const fileName = document.getElementById('fb-file-name')
+  const fileClear = document.getElementById('fb-file-clear')
+  const updateFileRow = () => {
+    const has = !!(fileInput && fileInput.files.length)
+    if (fileName) {
+      fileName.textContent = has ? fileInput.files[0].name : ''
+      fileName.hidden = !has
+    }
+    if (fileClear) fileClear.hidden = !has
+  }
+  if (filePick && fileInput) filePick.addEventListener('click', () => fileInput.click())
+  if (fileInput) fileInput.addEventListener('change', updateFileRow)
+  if (fileClear && fileInput) {
+    fileClear.addEventListener('click', () => {
+      fileInput.value = ''
+      updateFileRow()
+    })
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     err.hidden = true
@@ -1781,6 +1808,7 @@ function initFeedback() {
       if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`)
       form.reset()
       clearShot()
+      updateFileRow()
       if (ok) ok.hidden = false
     } catch {
       err.textContent = STRINGS[detectLang()]?.fb_failed || STRINGS.nl.fb_failed
