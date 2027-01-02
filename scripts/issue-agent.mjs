@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Issue-agent v3: gebruikt titel AND beschrijving (incl. genummerde eisen en
-// code-fragmenten), verifieert de fix vóór de PR, en heeft een optionele
-// LLM-fallback (AGENT_API_KEY) voor issues zonder regel.
+// Issue-agent v4: lost eenvoudige feedback-klussen op met REGELS
+// (tekstvervanging, labels verwijderen, iconen op knoppen) en bouwt na
+// iedere fix de gegenereerde bestanden (root-.html + site.js) opnieuw.
+// De LLM-fallback is voorlopig UIT; alleen actief met AGENT_ENABLE_LLM=1.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
@@ -61,6 +62,49 @@ function extractReplacement() {
   const m = raw.match(/vervang\s+["“”']([^"“”'\n]+)["“”']\s+door\s+["“”']([^"“”'\n]+)["“”']/i)
   if (!m) return null
   return { from: m[1], to: m[2] }
+}
+
+// ---- Helpers voor de eenvoudige-feedback-regels ----
+const ICON_EMOJI = {
+  camera: '📷', photo: '📷', trash: '🗑️', delete: '🗑️', upload: '⬆️', download: '⬇️',
+  plus: '➕', add: '➕', refresh: '🔄', reload: '🔄', warning: '⚠️', info: 'ℹ️',
+  star: '⭐', heart: '❤️', check: '✅', cross: '❌', edit: '✏️', pencil: '✏️',
+  search: '🔍', lock: '🔒', mail: '✉️', email: '✉️', document: '📄', file: '📄',
+}
+
+// Bron-bestanden met html (snippets + paginabronnen); de root-.html is
+// GEGENEREERD en wordt na iedere fix opnieuw gebouwd.
+function sourceHtmlFiles() {
+  return execSync(`git ls-files 'snippets/*.html' 'src/pages/*.html'`, { encoding: 'utf8' })
+    .trim().split('\n').filter(Boolean)
+}
+
+// Alle letterlijke teksten tussen aanhalingstekens in titel+body.
+function quotedTexts() {
+  const raw = `${issue.title || ''}\n${BODY_RAW}`
+  return [...raw.matchAll(/["“”']([^"“”'\n]+)["“”']/g)].map((m) => m[1])
+}
+
+// Parse "add <icoon>-icon to button 'X'" uit titel+body.
+function iconRequest() {
+  const raw = `${issue.title || ''}\n${BODY_RAW}`
+  const m = raw.match(/(?:add|zet|plaats)(?:\s+a)?\s+([a-z]+)[ -](?:icon|icoon)[^'"]*?button\s+["“”']([^"“”'\n]+)["“”']/i)
+  if (!m) return null
+  return { emoji: ICON_EMOJI[m[1].toLowerCase()] || null, keys: i18nKeysForTexts([m[2]]) }
+}
+
+// Vind i18n-sleutels waarvan de nl- of en-tekst overeenkomt met één van de
+// gegeven teksten (hoofdletterongevoelig, getrimd). Leest assets/i18n.js.
+function i18nKeysForTexts(texts) {
+  if (!existsSync('assets/i18n.js')) return []
+  const wanted = texts.map((t) => t.trim().toLowerCase())
+  const keys = new Set()
+  for (const line of readFileSync('assets/i18n.js', 'utf8').split('\n')) {
+    const m = line.match(/^\s+([a-zA-Z_][a-zA-Z0-9_]*):\s*'((?:[^'\\]|\\.)*)',?\s*$/)
+    if (!m) continue
+    if (wanted.includes(m[2].trim().toLowerCase())) keys.add(m[1])
+  }
+  return [...keys]
 }
 
 // ---- Regels: krijgen nu ook REQUIREMENTS en SNIPPETS uit de issue-body ----
@@ -171,12 +215,114 @@ const RULES = [
     },
     verifyFiles: () => HTML_FILES.every((f) => !existsSync(f) || readFileSync(f, 'utf8').includes('id="feedback-tag"')),
   },
+  {
+    // Eenvoudige feedback-klus: "Remove text 'X'" / "Verwijder de tekst 'X'".
+    // Geval A: een ZELFSTAAND label dat alléén een i18n-span bevat
+    // (bijv. <label><span data-i18n="fb_shot"></span></label>) -> hele label weg.
+    // Geval B: een label mét invoerveld -> alleen de tekst-span weg, de input
+    // blijft (bijv. "Remove text 'Document (ODF, max 1MB)'").
+    // Teksten die door JavaScript worden opgebouwd (bijv. voorbeeldknoppen)
+    // kan deze regel niet aan; die triagen we bewust.
+    id: 'verwijder-label',
+    matches: (t) => /remove (the )?text|verwijder (de )?tekst/i.test(t),
+    apply: () => {
+      const keys = i18nKeysForTexts(quotedTexts())
+      if (!keys.length) {
+        log('verwijder-label: geen i18n-sleutel gevonden voor de genoemde teksten')
+        return []
+      }
+      const changed = []
+      for (const f of sourceHtmlFiles()) {
+        if (!existsSync(f)) continue
+        let c = readFileSync(f, 'utf8')
+        const before = c
+        for (const key of keys) {
+          // Geval A: zelfstaand label -> hele regel weg.
+          const reA = new RegExp(`^[ \\t]*<label>[ \\t]*<span data-i18n="${key}"></span>[ \\t]*</label>[ \\t]*\\r?\\n`, 'm')
+          c = c.replace(reA, '')
+          // Geval B: label mét input -> alleen de span weg.
+          const reB = new RegExp(`(<label>)[ \\t]*<span data-i18n="${key}"></span>(?=[ \\t]*<input)`)
+          c = c.replace(reB, '$1')
+        }
+        if (c !== before) {
+          writeFileSync(f, c)
+          changed.push(f)
+        }
+      }
+      log(`verwijder-label: sleutels [${keys.join(', ')}] uit ${changed.length} bestand(en)`)
+      return changed
+    },
+    verifyFiles: () => {
+      const keys = i18nKeysForTexts(quotedTexts())
+      if (!keys.length) return false
+      // Geen i18n-span meer direct binnen een <label> voor deze sleutels
+      // (spans in knoppen e.d. mogen blijven staan).
+      return sourceHtmlFiles().every((f) => {
+        if (!existsSync(f)) return true
+        const c = readFileSync(f, 'utf8')
+        return !keys.some((key) => new RegExp(`<label>[ \\t]*<span data-i18n="${key}"`).test(c))
+      })
+    },
+  },
+  {
+    // Eenvoudige feedback-klus: "add camera-icon to button 'X'".
+    // Zet een emoji vóór de tekst van de knop met die tekst. Staat de
+    // tekst via data-i18n op de knop zelf, dan herstructureert de regel
+    // naar <button>EMOJI <span data-i18n="..."></span></button>, zodat
+    // applyLang de emoji niet overschrijft.
+    id: 'icoon-op-knop',
+    matches: (t) => /(add|zet|plaats).{0,30}(icon|icoon)/i.test(t) && /button|knop/i.test(t),
+    apply: () => {
+      const req = iconRequest()
+      if (!req) { log('icoon-op-knop: patroon niet herkend'); return [] }
+      const { emoji, keys } = req
+      if (!emoji) { log('icoon-op-knop: onbekend icoon'); return [] }
+      if (!keys.length) { log('icoon-op-knop: geen i18n-sleutel voor de knoptekst'); return [] }
+      const changed = []
+      for (const f of sourceHtmlFiles()) {
+        if (!existsSync(f)) continue
+        let c = readFileSync(f, 'utf8')
+        const before = c
+        for (const key of keys) {
+          // Geval A: data-i18n staat op de knop zelf -> herstructureer.
+          const reA = new RegExp(`<button([^>]*?) data-i18n="${key}"([^>]*)>([^<]*)</button>`)
+          c = c.replace(reA, (match, pre, post) => `<button${pre}${post}>${emoji} <span data-i18n="${key}"></span></button>`)
+          // Geval B: knop heeft al een inner span -> emoji ervóór.
+          const reB = new RegExp(`(<button[^>]*>)(<span data-i18n="${key}"></span>)`)
+          c = c.replace(reB, `$1${emoji} $2`)
+        }
+        if (c !== before) {
+          writeFileSync(f, c)
+          changed.push(f)
+        }
+      }
+      log(`icoon-op-knop: ${emoji} bij sleutels [${keys.join(', ')}] in ${changed.length} bestand(en)`)
+      return changed
+    },
+    verifyFiles: () => {
+      const req = iconRequest()
+      if (!req || !req.emoji || !req.keys.length) return false
+      return sourceHtmlFiles().some((f) => {
+        if (!existsSync(f)) return false
+        const c = readFileSync(f, 'utf8')
+        return req.keys.some((key) => {
+          const idx = c.indexOf(`data-i18n="${key}"`)
+          return idx >= 0 && c.slice(Math.max(0, idx - 200), idx).includes(req.emoji)
+        })
+      })
+    },
+  },
 ]
 
 function applyRules() {
+  // Pas ALLE passende regels toe (issues hebben vaak meerdere eisen);
+  // iedere regel wordt afzonderlijk geverifieerd. Gefaalde regels worden
+  // overgeslagen en gelogd.
+  const appliedIds = []
+  const files = new Set()
   for (const rule of RULES) {
     if (!rule.matches(TEXT, SNIPPETS)) continue
-    let files = []
+    let ruleFiles = []
     if (rule.fix) {
       const { file, search, replace, guard } = rule.fix
       if (!existsSync(file)) continue
@@ -184,23 +330,25 @@ function applyRules() {
       if (guard && !guard(c)) continue
       if (!c.includes(search)) continue
       writeFileSync(file, c.replace(search, replace))
-      files = [file]
+      ruleFiles = [file]
       if (rule.verify && !rule.verify(readFileSync(file, 'utf8'))) {
         log(`regel ${rule.id} geverifieerd FAILED`)
         continue
       }
     } else if (rule.apply) {
-      files = rule.apply()
-      if (!files.length) continue
+      ruleFiles = rule.apply()
+      if (!ruleFiles.length) continue
       if (rule.verifyFiles && !rule.verifyFiles()) {
         log(`regel ${rule.id} verificatie FAILED`)
         continue
       }
     }
-    log(`regel ${rule.id} toegepast + geverifieerd op: ${files.join(', ')}`)
-    return { rule: rule.id, files }
+    log(`regel ${rule.id} toegepast + geverifieerd op: ${ruleFiles.join(', ')}`)
+    appliedIds.push(rule.id)
+    ruleFiles.forEach((f) => files.add(f))
   }
-  return null
+  if (!appliedIds.length) return null
+  return { rule: appliedIds.join('+'), files: [...files] }
 }
 
 // Roept het LLM aan; geeft de antwoordtekst terug of null bij een API-fout.
@@ -347,7 +495,24 @@ async function main() {
 
   const branch = prepareBranch()
   let applied = applyRules()
-  if (!applied) applied = await tryLlm()
+  // LLM-fallback is voorlopig UIT; alleen aanzetten met AGENT_ENABLE_LLM=1
+  // (repo-variable in de workflow). Regels hebben de voorkeur.
+  if (!applied && process.env.AGENT_ENABLE_LLM === '1') applied = await tryLlm()
+
+  // Bouw de gegenereerde bestanden (root-.html + assets/site.js) na iedere
+  // fix, zodat bron-wijzigingen ook in de deploybare bestanden terechtkomen.
+  try {
+    execSync('node scripts/build-site.mjs', { stdio: 'pipe' })
+    log('build-site.mjs gedraaid na fix')
+  } catch (e) {
+    log(`build na fix mislukt: ${e.message}`)
+  }
+  // Alle daadwerkelijk gewijzigde bestanden (bronnen + gegenereerd).
+  const changedFiles = execSync('git diff --name-only', { encoding: 'utf8' }).trim().split('\n').filter(Boolean)
+  if (applied && !changedFiles.length) {
+    log('fix leverde na de build geen wijzigingen op; toch triagen')
+    applied = null
+  }
 
   if (!applied) {
     addLabel('needs-triage')
@@ -370,7 +535,7 @@ async function main() {
         ...process.env,
         VIDEO_OUT: `demo-issue-${ISSUE_NUMBER}.webm`,
         PR_NUMBER: ISSUE_NUMBER,
-        DEMO_FILES: applied.files.join(','),
+        DEMO_FILES: changedFiles.join(','),
         DEMO_RULE: applied.rule,
         DEMO_ISSUE_TITLE: issue.title,
       },
@@ -380,7 +545,7 @@ async function main() {
     log(`demo-video mislukt (gaat verder zonder): ${e.message}`)
   }
 
-  execSync(`git add ${applied.files.join(' ')}${videoFile ? ' ' + videoFile : ''}`)
+  execSync(`git add ${changedFiles.join(' ')}${videoFile ? ' ' + videoFile : ''}`)
   // Commit-message via bestand: de issue-titel kan aanhalingstekens
   // bevatten, die breken een -m "..." op de shell.
   writeFileSync(
@@ -393,7 +558,7 @@ async function main() {
 
   writeFileSync(
     '/tmp/pr-body.md',
-    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Issue-titel: ${issue.title}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${applied.files.map((f) => `\`${f}\``).join(', ')}${videoFile ? `\n- Demo-video: \`${videoFile}\`` : ''}\n\n## Issue-beschrijving\n${BODY_RAW}\n\n## Eisen uit het issue\n${REQUIREMENTS.map((r, i) => `${i + 1}. ${r.split('\n')[0]}`).join('\n') || '(geen genummerde eisen)'}\n\nCloses #${ISSUE_NUMBER}\n`,
+    `## Summary\n- Automatische fix door issue-agent voor issue #${ISSUE_NUMBER}\n- Issue-titel: ${issue.title}\n- Regel: \`${applied.rule}\`\n- Bestanden: ${changedFiles.map((f) => `\`${f}\``).join(', ')}${videoFile ? `\n- Demo-video: \`${videoFile}\`` : ''}\n\n## Issue-beschrijving\n${BODY_RAW}\n\n## Eisen uit het issue\n${REQUIREMENTS.map((r, i) => `${i + 1}. ${r.split('\n')[0]}`).join('\n') || '(geen genummerde eisen)'}\n\nCloses #${ISSUE_NUMBER}\n`,
   )
   writeFileSync('/tmp/pr-title.txt', `Fix #${ISSUE_NUMBER}: ${applied.rule} (automatisch)`)
   // Idempotent: als er al een PR voor deze branch is, hergebruik/update die

@@ -33,6 +33,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
-          AGENT_API_KEY: ${{ secrets.AGENT_API_KEY }} # activeert de LLM-fallback in issue-agent.mjs
+          AGENT_API_KEY: ${{ secrets.AGENT_API_KEY }} # alleen gebruikt als AGENT_ENABLE_LLM=1
+          AGENT_ENABLE_LLM: ${{ vars.AGENT_ENABLE_LLM }} # zet repo-variable op '1' om de LLM-fallback weer aan te zetten
           AGENT_MODEL: ${{ secrets.AGENT_MODEL }} # optioneel; default staat in issue-agent.mjs (nu claude-sonnet-5-5)
         run: node scripts/issue-agent.mjs
