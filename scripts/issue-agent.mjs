@@ -51,7 +51,11 @@ function addLabel(label) {
   } catch {}
 }
 
-const HTML_FILES = ['index.html', 'solidpods.html', 'solidpods-for-companies.html', 'solidpods-for-persons.html', 'contact.html']
+// Legacy-regels hieronder bewerkte vroeger de GEGENEREERDE root-.html.
+// Sinds de snippets-architectuur bewerken ze de bronnen; de build na de
+// fix regenereert de root-.html daarna zelf.
+const HTML_FILES = execSync(`git ls-files 'snippets/*.html' 'src/pages/*.html'`, { encoding: 'utf8' })
+  .trim().split('\n').filter(Boolean)
 
 // Haalt uit titel/body een letterlijke vervanging: Vervang "X" door "Y".
 // Gebruikt de ONbewerkte titel/body (hoofdlettergevoelig!), niet de
@@ -175,24 +179,6 @@ const RULES = [
     verifyFiles: () => HTML_FILES.every((f) => !existsSync(f) || !SNIPPETS.some((s) => s.startsWith('<a ') && readFileSync(f, 'utf8').includes(s))),
   },
   {
-    id: 'remove-home-nav',
-    matches: (t) => /remove|verwijder|weg|delete/.test(t) && /home|start/.test(t) && /topbar|navigatie|menu|header/.test(t),
-    apply: () => {
-      const changed = []
-      for (const f of HTML_FILES) {
-        if (!existsSync(f)) continue
-        const c = readFileSync(f, 'utf8')
-        const re = /[ \t]*<a href="index\.html" data-i18n="nav_home"[^>]*><\/a>\n?/
-        if (re.test(c)) {
-          writeFileSync(f, c.replace(re, ''))
-          changed.push(f)
-        }
-      }
-      return changed
-    },
-    verifyFiles: () => HTML_FILES.every((f) => !existsSync(f) || !/data-i18n="nav_home"/.test(readFileSync(f, 'utf8'))),
-  },
-  {
     id: 'add-feedback-tag',
     // LET OP: feedback-issues beginnen steevast met "[feedback]" in de
     // titel - dáár mogen we NIET op matchen, want dan pakt elke
@@ -213,7 +199,7 @@ const RULES = [
       }
       return changed
     },
-    verifyFiles: () => HTML_FILES.every((f) => !existsSync(f) || readFileSync(f, 'utf8').includes('id="feedback-tag"')),
+    verifyFiles: () => existsSync('snippets/footer.html') && readFileSync('snippets/footer.html', 'utf8').includes('id="feedback-tag"'),
   },
   {
     // Eenvoudige feedback-klus: "Remove text 'X'" / "Verwijder de tekst 'X'".
@@ -489,6 +475,19 @@ function prepareBranch() {
   return branch
 }
 
+// Wijst het issue toe aan de GitHub Copilot coding agent.
+// Geeft true bij succes; bij mislukking (bijv. Copilot niet ingeschakeld
+// voor deze repo) false, zodat de aanroeper op needs-triage kan terugvallen.
+function assignToCopilot() {
+  try {
+    gh(`api -X POST repos/${REPO}/issues/${ISSUE_NUMBER}/assignees -f assignees[]='copilot'`)
+    return true
+  } catch (e) {
+    log(`toewijzen aan @copilot mislukt: ${String(e.message).slice(0, 200)}`)
+    return false
+  }
+}
+
 async function main() {
   log(`issue #${ISSUE_NUMBER}: "${issue.title}" (${REQUIREMENTS.length} eisen, ${SNIPPETS.length} snippets in body)`)
   setStatus('In progress')
@@ -515,6 +514,18 @@ async function main() {
   }
 
   if (!applied) {
+    // Hybride variant: geen regel past -> wijs het issue toe aan de GitHub
+    // Copilot coding agent voor de structurele klussen. Lukt het toewijzen
+    // niet, dan vallen we hieronder terug op needs-triage.
+    if (assignToCopilot()) {
+      comment(
+        `🤖 Issue-agent: geen regel past bij #${ISSUE_NUMBER} ("${issue.title}").\n` +
+          (REQUIREMENTS.length ? `Eisen uit de body:\n${REQUIREMENTS.map((r, i) => `${i + 1}. ${r.split('\n')[0]}`).join('\n')}\n` : '') +
+          'Het issue is toegewezen aan **@copilot** (GitHub coding agent) voor verdere afhandeling.',
+      )
+      log('geen regel past; issue toegewezen aan @copilot')
+      return
+    }
     addLabel('needs-triage')
     comment(
       `🤖 Issue-agent: geen automatische fix gevonden voor #${ISSUE_NUMBER} ("${issue.title}").\n` +
