@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Issue-agent v4: lost eenvoudige feedback-klussen op met REGELS
-// (tekstvervanging, labels verwijderen, iconen op knoppen) en bouwt na
-// iedere fix de gegenereerde bestanden (root-.html + site.js) opnieuw.
-// De LLM-fallback is voorlopig UIT; alleen actief met AGENT_ENABLE_LLM=1.
+// Issue-agent v5: één regel — vervang-text, paginagebonden. Vervangt
+// "Vervang X door Y" alleen op de pagina uit de "Page:"-regel van de body
+// (pagina-bron + snippets + gebruikte i18n-sleutels). Bouwt na iedere fix
+// de gegenereerde bestanden (root-.html + site.js) opnieuw. Past de regel
+// niet? Dan wordt het issue toegewezen aan @copilot (hybride variant).
+// De LLM-fallback is UIT; alleen actief met AGENT_ENABLE_LLM=1.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
@@ -51,11 +53,6 @@ function addLabel(label) {
   } catch {}
 }
 
-// Legacy-regels hieronder bewerkte vroeger de GEGENEREERDE root-.html.
-// Sinds de snippets-architectuur bewerken ze de bronnen; de build na de
-// fix regenereert de root-.html daarna zelf.
-const HTML_FILES = execSync(`git ls-files 'snippets/*.html' 'src/pages/*.html'`, { encoding: 'utf8' })
-  .trim().split('\n').filter(Boolean)
 
 // Haalt uit titel/body een letterlijke vervanging: Vervang "X" door "Y".
 // Gebruikt de ONbewerkte titel/body (hoofdlettergevoelig!), niet de
@@ -68,234 +65,106 @@ function extractReplacement() {
   return { from: m[1], to: m[2] }
 }
 
-// ---- Helpers voor de eenvoudige-feedback-regels ----
-const ICON_EMOJI = {
-  camera: '📷', photo: '📷', trash: '🗑️', delete: '🗑️', upload: '⬆️', download: '⬇️',
-  plus: '➕', add: '➕', refresh: '🔄', reload: '🔄', warning: '⚠️', info: 'ℹ️',
-  star: '⭐', heart: '❤️', check: '✅', cross: '❌', edit: '✏️', pencil: '✏️',
-  search: '🔍', lock: '🔒', mail: '✉️', email: '✉️', document: '📄', file: '📄',
-}
-
-// Bron-bestanden met html (snippets + paginabronnen); de root-.html is
-// GEGENEREERD en wordt na iedere fix opnieuw gebouwd.
+// ---- Helper: de bestanden waaruit de pagina van het issue is opgebouwd ----
+// De root-.html is GEGENEREERD; de build na de fix regenereert die zelf.
 function sourceHtmlFiles() {
   return execSync(`git ls-files 'snippets/*.html' 'src/pages/*.html'`, { encoding: 'utf8' })
     .trim().split('\n').filter(Boolean)
 }
 
-// Alle letterlijke teksten tussen aanhalingstekens in titel+body.
-function quotedTexts() {
-  const raw = `${issue.title || ''}\n${BODY_RAW}`
-  return [...raw.matchAll(/["“”']([^"“”'\n]+)["“”']/g)].map((m) => m[1])
-}
-
-// Parse "add <icoon>-icon to button 'X'" uit titel+body.
-function iconRequest() {
-  const raw = `${issue.title || ''}\n${BODY_RAW}`
-  const m = raw.match(/(?:add|zet|plaats)(?:\s+a)?\s+([a-z]+)[ -](?:icon|icoon)[^'"]*?button\s+["“”']([^"“”'\n]+)["“”']/i)
+// Haalt de pagina uit de issue-body ("Page: /solidpods.html?lang=en").
+// Geeft bijv. 'solidpods.html'; '/' wordt 'index.html'.
+function extractPageFromBody() {
+  const m = BODY_RAW.match(/Page:\s*([^\s]+)/i)
   if (!m) return null
-  return { emoji: ICON_EMOJI[m[1].toLowerCase()] || null, keys: i18nKeysForTexts([m[2]]) }
+  let p = m[1].split('?')[0].replace(/^[/]+/, '')
+  if (!p) p = 'index.html'
+  if (!p.endsWith('.html')) p += '.html'
+  return p
 }
 
-// Vind i18n-sleutels waarvan de nl- of en-tekst overeenkomt met één van de
-// gegeven teksten (hoofdletterongevoelig, getrimd). Leest assets/i18n.js.
-function i18nKeysForTexts(texts) {
-  if (!existsSync('assets/i18n.js')) return []
-  const wanted = texts.map((t) => t.trim().toLowerCase())
+// De scope van vervang-text: de pagina-bron, de snippets (die op deze
+// pagina renderen) en de i18n-sleutels die op deze pagina voorkomen.
+// Andere pagina's, app.js, style.css e.d. blijven buiten schot.
+// Let op: sleutels die via een snippet op meerdere pagina's renderen,
+// veranderen daarmee op al die pagina's mee (delen is inherent).
+function vervangScope() {
+  const page = extractPageFromBody()
+  if (!page) return null
+  const pageSrc = `src/pages/${page}`
+  if (!existsSync(pageSrc)) return null
+  const files = [pageSrc, ...sourceHtmlFiles().filter((f) => f.startsWith('snippets/'))]
   const keys = new Set()
-  for (const line of readFileSync('assets/i18n.js', 'utf8').split('\n')) {
-    const m = line.match(/^\s+([a-zA-Z_][a-zA-Z0-9_]*):\s*'((?:[^'\\]|\\.)*)',?\s*$/)
-    if (!m) continue
-    if (wanted.includes(m[2].trim().toLowerCase())) keys.add(m[1])
+  for (const f of files) {
+    if (!existsSync(f)) continue
+    for (const m of readFileSync(f, 'utf8').matchAll(/data-i18n(?:-title)?="([^"]+)"/g)) keys.add(m[1])
   }
-  return [...keys]
+  return { page, files, keys }
 }
 
-// ---- Regels: krijgen nu ook REQUIREMENTS en SNIPPETS uit de issue-body ----
+// Vervangt from->to binnen de scope; geeft de gewijzigde bestanden terug.
+function replaceInScope(from, to) {
+  const scope = vervangScope()
+  if (!scope) return []
+  const changed = []
+  for (const f of scope.files) {
+    if (!existsSync(f)) continue
+    const c = readFileSync(f, 'utf8')
+    if (!c.includes(from)) continue
+    writeFileSync(f, c.split(from).join(to))
+    changed.push(f)
+  }
+  // i18n.js: alleen regels van sleutels die op deze pagina voorkomen.
+  if (existsSync('assets/i18n.js') && scope.keys.size) {
+    const raw = readFileSync('assets/i18n.js', 'utf8')
+    const eol = raw.includes('\r\n') ? '\r\n' : '\n'
+    const lines = raw.split(eol)
+    let touched = false
+    const out = lines.map((line) => {
+      const m = line.match(/^\s*([a-zA-Z_][a-zA-Z0-9_]*):/)
+      if (m && scope.keys.has(m[1]) && line.includes(from)) {
+        touched = true
+        return line.split(from).join(to)
+      }
+      return line
+    })
+    if (touched) {
+      writeFileSync('assets/i18n.js', out.join(eol))
+      changed.push('assets/i18n.js')
+    }
+  }
+  return changed
+}
+
 const RULES = [
   {
-    // Algemene tekstvervanging uit de feedback zelf: "Vervang X door Y".
-    // Staat bewust BOVEN de andere regels: de feedback-titel/-body is
-    // leidend, niet een oude regel die toevallig op een trefwoord matcht.
+    // Tekstvervanging uit de feedback zelf: "Vervang X door Y" — maar ALLÉÉN
+    // op de pagina waarvan het verbeterverzoek komt (de "Page:"-regel in de
+    // body): de pagina-bron, de snippets en de i18n-sleutels van díe pagina.
     id: 'vervang-text',
-    matches: () => extractReplacement() !== null,
+    matches: () => extractReplacement() !== null && vervangScope() !== null,
     apply: () => {
       const { from, to } = extractReplacement()
-      const files = execSync(`git ls-files '*.html' '*.js' '*.css' '*.json' '*.md'`, { encoding: 'utf8' })
-        .trim()
-        .split('\n')
-        .filter(Boolean)
-      const changed = []
-      for (const f of files) {
-        if (!existsSync(f)) continue
-        const c = readFileSync(f, 'utf8')
-        if (!c.includes(from)) continue
-        writeFileSync(f, c.split(from).join(to))
-        changed.push(f)
-      }
-      log(`vervang-text: "${from}" -> "${to}" in ${changed.length} bestand(en)`)
+      const scope = vervangScope()
+      const changed = replaceInScope(from, to)
+      log(`vervang-text: "${from}" -> "${to}" op pagina ${scope ? scope.page : '?'} in ${changed.length} bestand(en)`)
       return changed
     },
     verifyFiles: () => {
-      const { from, to } = extractReplacement()
-      const files = execSync(`git ls-files '*.html' '*.js' '*.css' '*.json' '*.md'`, { encoding: 'utf8' })
-        .trim()
-        .split('\n')
-        .filter(Boolean)
-      const stillThere = files.some((f) => existsSync(f) && readFileSync(f, 'utf8').includes(from))
-      const nowThere = files.some((f) => existsSync(f) && readFileSync(f, 'utf8').includes(to))
-      return !stillThere && nowThere
-    },
-  },
-  {
-    id: 'hero-contrast',
-    matches: (t) => /onleesbaar|contrast|kleur|leesbaar/.test(t) && /hero|titel|kop/i.test(t),
-    fix: {
-      file: 'assets/style.css',
-      search: '.hero h1 { font-size:',
-      replace: '.hero h1 { color: #fff; font-size:',
-      guard: (c) => c.includes('.hero h1 {') && !c.includes('.hero h1 { color: #fff;'),
-    },
-    verify: (c) => c.includes('.hero h1 { color: #fff;'),
-  },
-  {
-    id: 'remove-nav-item-from-snippet',
-    matches: (t, snippets) => /remove|verwijder|weg|delete/.test(t) && snippets.some((s) => s.startsWith('<a ')),
-    apply: () => {
-      const changed = []
-      for (const f of HTML_FILES) {
-        if (!existsSync(f)) continue
-        let c = readFileSync(f, 'utf8')
-        for (const snip of SNIPPETS.filter((s) => s.startsWith('<a '))) {
-          if (c.includes(snip)) {
-            c = c.replace(snip, '')
-            changed.push(f)
-          }
-        }
-        writeFileSync(f, c)
+      const { from } = extractReplacement()
+      const scope = vervangScope()
+      if (!scope) return false
+      // 'from' mag nergens in de scope meer voorkomen.
+      for (const f of scope.files) {
+        if (existsSync(f) && readFileSync(f, 'utf8').includes(from)) return false
       }
-      return changed
-    },
-    verifyFiles: () => HTML_FILES.every((f) => !existsSync(f) || !SNIPPETS.some((s) => s.startsWith('<a ') && readFileSync(f, 'utf8').includes(s))),
-  },
-  {
-    id: 'add-feedback-tag',
-    // LET OP: feedback-issues beginnen steevast met "[feedback]" in de
-    // titel - dáár mogen we NIET op matchen, want dan pakt elke
-    // feedback-issue deze oude regel (dat was de bug bij #8). Alleen
-    // matchen als de feedback echt om een feedback-knop/link/tag vraagt.
-    matches: (t) =>
-      /feedback/.test(t) && /(toevoeg|toevoegen|knop|link|tag|footer|mailto)/.test(t),
-    apply: () => {
-      const changed = []
-      for (const f of HTML_FILES) {
-        if (!existsSync(f)) continue
-        const c = readFileSync(f, 'utf8')
-        if (c.includes('id="feedback-tag"')) continue
-        const link = '        <a id="feedback-tag" href="mailto:info@solidpods.eu?subject=Feedback">Feedback</a>\n'
-        if (!c.includes('<nav aria-label="Footer">')) continue
-        writeFileSync(f, c.replace('<nav aria-label="Footer">', '<nav aria-label="Footer">\n' + link))
-        changed.push(f)
-      }
-      return changed
-    },
-    verifyFiles: () => existsSync('snippets/footer.html') && readFileSync('snippets/footer.html', 'utf8').includes('id="feedback-tag"'),
-  },
-  {
-    // Eenvoudige feedback-klus: "Remove text 'X'" / "Verwijder de tekst 'X'".
-    // Geval A: een ZELFSTAAND label dat alléén een i18n-span bevat
-    // (bijv. <label><span data-i18n="fb_shot"></span></label>) -> hele label weg.
-    // Geval B: een label mét invoerveld -> alleen de tekst-span weg, de input
-    // blijft (bijv. "Remove text 'Document (ODF, max 1MB)'").
-    // Teksten die door JavaScript worden opgebouwd (bijv. voorbeeldknoppen)
-    // kan deze regel niet aan; die triagen we bewust.
-    id: 'verwijder-label',
-    matches: (t) => /remove (the )?text|verwijder (de )?tekst/i.test(t),
-    apply: () => {
-      const keys = i18nKeysForTexts(quotedTexts())
-      if (!keys.length) {
-        log('verwijder-label: geen i18n-sleutel gevonden voor de genoemde teksten')
-        return []
-      }
-      const changed = []
-      for (const f of sourceHtmlFiles()) {
-        if (!existsSync(f)) continue
-        let c = readFileSync(f, 'utf8')
-        const before = c
-        for (const key of keys) {
-          // Geval A: zelfstaand label -> hele regel weg.
-          const reA = new RegExp(`^[ \\t]*<label>[ \\t]*<span data-i18n="${key}"></span>[ \\t]*</label>[ \\t]*\\r?\\n`, 'm')
-          c = c.replace(reA, '')
-          // Geval B: label mét input -> alleen de span weg.
-          const reB = new RegExp(`(<label>)[ \\t]*<span data-i18n="${key}"></span>(?=[ \\t]*<input)`)
-          c = c.replace(reB, '$1')
-        }
-        if (c !== before) {
-          writeFileSync(f, c)
-          changed.push(f)
+      if (existsSync('assets/i18n.js')) {
+        for (const line of readFileSync('assets/i18n.js', 'utf8').split(/\r?\n/)) {
+          const m = line.match(/^\s*([a-zA-Z_][a-zA-Z0-9_]*):/)
+          if (m && scope.keys.has(m[1]) && line.includes(from)) return false
         }
       }
-      log(`verwijder-label: sleutels [${keys.join(', ')}] uit ${changed.length} bestand(en)`)
-      return changed
-    },
-    verifyFiles: () => {
-      const keys = i18nKeysForTexts(quotedTexts())
-      if (!keys.length) return false
-      // Geen i18n-span meer direct binnen een <label> voor deze sleutels
-      // (spans in knoppen e.d. mogen blijven staan).
-      return sourceHtmlFiles().every((f) => {
-        if (!existsSync(f)) return true
-        const c = readFileSync(f, 'utf8')
-        return !keys.some((key) => new RegExp(`<label>[ \\t]*<span data-i18n="${key}"`).test(c))
-      })
-    },
-  },
-  {
-    // Eenvoudige feedback-klus: "add camera-icon to button 'X'".
-    // Zet een emoji vóór de tekst van de knop met die tekst. Staat de
-    // tekst via data-i18n op de knop zelf, dan herstructureert de regel
-    // naar <button>EMOJI <span data-i18n="..."></span></button>, zodat
-    // applyLang de emoji niet overschrijft.
-    id: 'icoon-op-knop',
-    matches: (t) => /(add|zet|plaats).{0,30}(icon|icoon)/i.test(t) && /button|knop/i.test(t),
-    apply: () => {
-      const req = iconRequest()
-      if (!req) { log('icoon-op-knop: patroon niet herkend'); return [] }
-      const { emoji, keys } = req
-      if (!emoji) { log('icoon-op-knop: onbekend icoon'); return [] }
-      if (!keys.length) { log('icoon-op-knop: geen i18n-sleutel voor de knoptekst'); return [] }
-      const changed = []
-      for (const f of sourceHtmlFiles()) {
-        if (!existsSync(f)) continue
-        let c = readFileSync(f, 'utf8')
-        const before = c
-        for (const key of keys) {
-          // Geval A: data-i18n staat op de knop zelf -> herstructureer.
-          const reA = new RegExp(`<button([^>]*?) data-i18n="${key}"([^>]*)>([^<]*)</button>`)
-          c = c.replace(reA, (match, pre, post) => `<button${pre}${post}>${emoji} <span data-i18n="${key}"></span></button>`)
-          // Geval B: knop heeft al een inner span -> emoji ervóór.
-          const reB = new RegExp(`(<button[^>]*>)(<span data-i18n="${key}"></span>)`)
-          c = c.replace(reB, `$1${emoji} $2`)
-        }
-        if (c !== before) {
-          writeFileSync(f, c)
-          changed.push(f)
-        }
-      }
-      log(`icoon-op-knop: ${emoji} bij sleutels [${keys.join(', ')}] in ${changed.length} bestand(en)`)
-      return changed
-    },
-    verifyFiles: () => {
-      const req = iconRequest()
-      if (!req || !req.emoji || !req.keys.length) return false
-      return sourceHtmlFiles().some((f) => {
-        if (!existsSync(f)) return false
-        const c = readFileSync(f, 'utf8')
-        return req.keys.some((key) => {
-          const idx = c.indexOf(`data-i18n="${key}"`)
-          return idx >= 0 && c.slice(Math.max(0, idx - 200), idx).includes(req.emoji)
-        })
-      })
+      return true
     },
   },
 ]
