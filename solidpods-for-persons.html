@@ -76,15 +76,19 @@
       <label><span data-i18n="fb_name"></span><input id="fb-name" list="fb-title-examples" required /></label>
       <datalist id="fb-title-examples"></datalist>
       <label><span data-i18n="fb_desc"></span><textarea id="fb-desc" rows="4" required></textarea></label>
-      <label><span data-i18n="fb_shot"></span></label>
       <div class="fb-shot-row">
-        <button type="button" id="fb-shot-make" class="button" data-i18n="fb_shot_make"></button>
+        <button type="button" id="fb-shot-make" class="button">📷 <span data-i18n="fb_shot_make"></span></button>
       </div>
       <div class="fb-shot-preview-wrap">
         <img id="fb-shot-preview" class="fb-shot-preview" alt="" hidden />
         <button type="button" id="fb-shot-clear" class="fb-shot-clear" data-i18n-title="fb_shot_clear" hidden>🗑️</button>
       </div>
-      <label><span data-i18n="fb_file"></span><input id="fb-file" type="file" accept=".odt,.ods,.odp,.odg,.odf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" /></label>
+      <div class="fb-file-row">
+        <input id="fb-file" type="file" accept=".odt,.ods,.odp,.odg,.odf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden />
+        <button type="button" id="fb-file-pick" class="button">⬆️ <span data-i18n="fb_upload"></span></button>
+        <span id="fb-file-name" class="fb-file-name" hidden></span>
+        <button type="button" id="fb-file-clear" class="fb-file-clear" data-i18n-title="fb_file_clear" hidden>🗑️</button>
+      </div>
       <label style="position:absolute;left:-9999px" aria-hidden="true">Website<input id="fb-website" type="text" tabindex="-1" autocomplete="off" /></label>
       <p id="fb-error" class="error" hidden></p>
       <p id="fb-success" class="fb-success" data-i18n="fb_success" hidden></p>
